@@ -9,6 +9,7 @@ import { stage, useUI } from '@/state/stage'
 import { Story } from './Story'
 import { Rail } from './Rail'
 import { Loader } from './Loader'
+import { GitHubLink } from '@/ui/GitHubLink'
 import { commit, enterExplore, scrollToBeat, scrollToChapter, useShell } from './shell'
 import { lockScroll, startLenis, stopLenis } from './lenis'
 import { useNarrow } from './useNarrow'
@@ -74,15 +75,18 @@ function Masthead() {
           >
             Escapement <span className="text-brass-dim">— Calibre G-01</span>
           </button>
+          <div className="ml-auto flex items-center gap-2.5">
+            <GitHubLink />
           {toured && (
-            <button
-              type="button"
-              onClick={() => enterExplore()}
-              className="pointer-events-auto ml-auto border border-brass/60 px-3.5 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-brass hover:text-ink max-md:px-2.5 max-md:py-1.5"
-            >
-              Explore
-            </button>
-          )}
+              <button
+                type="button"
+                onClick={() => enterExplore()}
+                className="pointer-events-auto border border-brass/60 px-3.5 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-brass hover:text-ink max-md:px-2.5 max-md:py-1.5"
+              >
+                Explore
+              </button>
+            )}
+          </div>
         </motion.header>
       )}
     </AnimatePresence>

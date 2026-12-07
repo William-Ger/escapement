@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { line, Rule, stagger } from './Blocks'
+import { GitHubMark, REPO_URL } from '@/ui/GitHubLink'
 import { enterExplore, scrollToChapter } from './shell'
 
 function useNow(stepMs = 1000) {
@@ -97,6 +98,13 @@ export function Cta() {
           Back to the top
         </button>
       </motion.div>
+      <motion.p variants={line} className="pointer-events-auto mx-auto mt-10 max-w-[34em] text-[0.95rem] leading-[1.7] text-ivory-faint">
+        The whole watch is open source. The Blender file, every part and this site are on{' '}
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-ivory-dim underline decoration-brass/60 underline-offset-4 transition-colors hover:text-ivory">
+          <GitHubMark className="size-3.5" /> GitHub
+        </a>
+        , free to reuse.
+      </motion.p>
     </motion.div>
   )
 }

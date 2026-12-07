@@ -2,6 +2,7 @@
  * Explore mode: scroll is locked, the engine orbits and picks, and these controls write the
  * rest of the Pose through the shared `commit()`.
  */
+import { GitHubLink } from '@/ui/GitHubLink'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, List } from 'lucide-react'
@@ -76,6 +77,8 @@ export function ExploreUI() {
           <h1 className="display mt-1 text-[1.7rem] leading-none text-ivory md:text-[2.1rem]" style={{ fontVariationSettings: '"opsz" 96' }}>Calibre G-01</h1>
         </div>
         {!narrow && <Readouts className="panel pointer-events-auto px-4 py-2" />}
+        <div className="flex shrink-0 items-center gap-2.5">
+        <GitHubLink />
         <button
           type="button"
           onClick={() => exitExplore()}
@@ -83,6 +86,7 @@ export function ExploreUI() {
         >
           <ArrowLeft className="size-3.5" /> Back to the tour
         </button>
+        </div>
       </header>
 
       {narrow ? (
