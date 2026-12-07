@@ -50,6 +50,10 @@ export class Rig {
   errField = -1
   labels: Pose['labels'] = []
   focus: Set<string> = new Set()
+  /** Pose.hide: parts (or groups) faded out of the shot, with a damped 0..1 fade per part */
+  hidden: Set<string> = new Set()
+  private hideFade = new Map<string, number>()
+  private snapHide = true
   /** world-space look-at point (for DOF, labels, explore) */
   readonly targetWorld = new THREE.Vector3()
   /** lowest point of the visible watch in world Y (for the floor) */
@@ -130,6 +134,7 @@ export class Rig {
     this.settled = err < 2e-3
     this.labels = target.labels
     this.focus = new Set(target.focus)
+    this.hidden = new Set(target.hide ?? [])
 
     // ---- simulation
     this.sim.step(dt, {
@@ -197,18 +202,26 @@ export class Rig {
     const crownOut = THREE.MathUtils.clamp(cur[F.crownOut], 0, 1)
     const focusOn = this.focus.size > 0
     const kU = 1 - Math.exp(-dt * 6)
+    const kH = 1 - Math.exp(-dt * 7)
     const dim = THREE.MathUtils.clamp(cur[F.dim], 0, 1)
     let minY = Infinity
 
     for (const n of res.parts) {
       const d = n.def
       const gi = GROUPS.indexOf(d.group)
-      const op = THREE.MathUtils.clamp(cur[F.opacity + gi], 0, 1)
-      const visible = op > 0.003 && !engine.hide.has(d.id)
-      n.root.visible = visible
       // focus fades per part so a focus change cross-fades
       const inFocus = !focusOn || this.focus.has(d.id) || this.focus.has(d.group)
       n.unfocus += ((inFocus ? 0 : 1) - n.unfocus) * kU
+      // Pose.hide: a quick fade to nothing
+      const hid = this.hidden.has(d.id) || this.hidden.has(d.group) ? 1 : 0
+      let hf = this.hideFade.get(d.id) ?? hid
+      hf = this.snapHide ? hid : hf + (hid - hf) * kH
+      this.hideFade.set(d.id, hf)
+      // dim up to ~0.75 darkens; beyond that, unfocused parts recede towards invisible
+      const recede = smooth(0.75, 1, dim * n.unfocus)
+      const op = THREE.MathUtils.clamp(cur[F.opacity + gi], 0, 1) * (1 - hf) * (1 - 0.96 * recede)
+      const visible = op > (hf > 0 || recede > 0 ? 0.03 : 0.003) && !engine.hide.has(d.id)
+      n.root.visible = visible
       if (!visible) continue
 
       // explode, staggered: furthest-travelling parts peel off first
@@ -269,6 +282,7 @@ export class Rig {
       }
     }
     if (Number.isFinite(minY)) this.minY = minY
+    this.snapHide = false
 
     // springs
     res.hairspring.update(sim.balance)
@@ -279,6 +293,9 @@ export class Rig {
   partCenter(id: string, out: THREE.Vector3): THREE.Vector3 | null {
     const n = this.res?.byId.get(id)
     if (!n) return null
+    // a story callout may pin its leader to a detail of the part
+    const at = this.labels.find((l) => l.part === id && l.at)?.at
+    if (at) return n.root.localToWorld(m2t(at[0], at[1], at[2], out))
     n.box.getCenter(out)
     // rotating parts: anchor on the axis rather than a wobbling bbox centre
     if (n.def.motion.type === 'arbor' || n.def.motion.type === 'hand' || n.def.motion.type === 'procedural') {

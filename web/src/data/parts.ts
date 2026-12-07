@@ -71,9 +71,9 @@ export const PARTS: PartDef[] = [
   s('yoke_spring', 'Yoke spring', 'keyless', -7),
   // ---- power
   a('barrel', 'Mainspring barrel', 'power', 'barrel', -5),
-  { id: 'mainspring', file: null, label: 'Mainspring', group: 'power', motion: { type: 'procedural', kind: 'mainspring' }, lift: -8 },
-  a('barrel_arbor', 'Barrel arbor', 'power', 'barrel', -8.5),
-  a('barrel_lid', 'Barrel lid', 'power', 'barrel', -11),
+  { id: 'mainspring', file: null, label: 'Mainspring', group: 'power', motion: { type: 'procedural', kind: 'mainspring' }, lift: -5 },
+  a('barrel_arbor', 'Barrel arbor', 'power', 'barrel', -5),
+  a('barrel_lid', 'Barrel lid', 'power', 'barrel', -14),
   a('ratchet_wheel', 'Ratchet wheel', 'power', 'barrel', -23),
   a('crown_wheel', 'Crown wheel', 'power', 'crownWheel', -23),
   s('click', 'Click', 'power', -22),

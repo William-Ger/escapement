@@ -320,8 +320,8 @@ def write_meta():
             "enterWind": "on returning to wind, snap psi to the nearest Breguet interlock, psi = k * 30 deg relative to the winding pinion",
             "backWindSlip": "in wind, turning the crown with psi increasing makes the sliding pinion ride up the Breguet ramps: "
                             "translate it by -%.2f * frac(rel/30deg) in x (sawtooth, %.2f mm lift per tooth) and let the yoke follow "
-                            "(rotate about its pivot by -%.2f deg per mm of lift); the winding pinion stays put" % (
-                                BR_HI - BR_LO, BR_HI - BR_LO, abs(ANG_Y) / PULL),
+                            "(rotate about its pivot by -%.2f deg per mm of lift) and the yoke spring follow the yoke (rotate by +%.3f deg per mm), or the yoke knob pierces the spring tip; the winding pinion stays put" % (
+                                BR_HI - BR_LO, BR_HI - BR_LO, abs(ANG_Y) / PULL, ANG_SPRING / PULL),
         },
         "pivots": {"settingLever": [round(PS[0], 4), round(PS[1], 4)], "yoke": [round(PY[0], 4), round(PY[1], 4)],
                    "yokeSpringScrew": list(SPRING_S)},

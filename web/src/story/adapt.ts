@@ -22,6 +22,8 @@ export function adaptPose(p: Pose, w = window.innerWidth, h = window.innerHeight
   const pull = Math.min(2.6, Math.max(1, 1.04 / aspect))
   return {
     ...p,
-    cam: { ...p.cam, dist: p.cam.dist * pull, shift: [0, 0.255 * SHIFT_UP] },
+    // wide poses aim a little to the copy side of the subject (so callouts radiate away from the
+    // copy); with the copy below, give that back so the subject sits in the middle
+    cam: { ...p.cam, dist: p.cam.dist * pull, shift: [p.cam.dist < 100 ? Math.sign(p.cam.shift[0]) * -0.07 : 0, 0.255 * SHIFT_UP] },
   }
 }

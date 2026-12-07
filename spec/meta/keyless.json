@@ -242,7 +242,7 @@
  "clutch": {
   "enterSet": "the sliding pinion meets the setting wheel at arbitrary phase: on reaching set, snap the stem spin psi to the nearest value where theta_settingWheel = -(14/20) psi holds for the setting wheel's current angle (the setting wheel is also driven by the motion works)",
   "enterWind": "on returning to wind, snap psi to the nearest Breguet interlock, psi = k * 30 deg relative to the winding pinion",
-  "backWindSlip": "in wind, turning the crown with psi increasing makes the sliding pinion ride up the Breguet ramps: translate it by -0.25 * frac(rel/30deg) in x (sawtooth, 0.25 mm lift per tooth) and let the yoke follow (rotate about its pivot by -22.55 deg per mm of lift); the winding pinion stays put"
+  "backWindSlip": "in wind, turning the crown with psi increasing makes the sliding pinion ride up the Breguet ramps: translate it by -0.25 * frac(rel/30deg) in x (sawtooth, 0.25 mm lift per tooth) and let the yoke follow (rotate about its pivot by -22.55 deg per mm of lift) and the yoke spring follow the yoke (rotate by +9.635 deg per mm), or the yoke knob pierces the spring tip; the winding pinion stays put"
  },
  "pivots": {
   "settingLever": [

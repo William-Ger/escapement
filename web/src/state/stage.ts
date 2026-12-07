@@ -38,7 +38,8 @@ export interface Pose {
   opacity: Record<GroupId, number>
   /** part ids to emphasise; everything else is dimmed by `dim` */
   focus: string[]
-  /** 0..1 how strongly non-focused parts recede (desaturated / darkened / more transparent) */
+  /** 0..1 how strongly non-focused parts recede: up to ~0.75 they are desaturated and darkened;
+   *  from 0.75 to 1 they also fade out, to nearly invisible at 1 */
   dim: number
   /** simulation seconds per real second: 1 = real time, 0.02 = slow motion, 600 = fast */
   timeScale: number
@@ -51,8 +52,12 @@ export interface Pose {
   wound: number
   /** 0..1 depth-of-field strength */
   dof: number
-  /** callouts drawn by the engine as leader lines anchored on parts */
-  labels: { part: string; title: string; sub?: string }[]
+  /** callouts drawn by the engine as leader lines anchored on parts; `at` (movement mm, in the
+   *  part's own frame, so it follows the part's explode) pins the leader to a detail of the part */
+  labels: { part: string; title: string; sub?: string; at?: [number, number, number] }[]
+  /** part ids (or group ids) taken out of the shot outright: they fade to invisible quickly.
+   *  Discrete, like `focus`: switches at the midpoint of a blend. */
+  hide?: string[]
 }
 
 const all = (v: number) => Object.fromEntries(GROUPS.map((g) => [g, v])) as Record<GroupId, number>
@@ -61,7 +66,7 @@ export const defaultPose = (): Pose => ({
   cam: { target: [0, 0, 0], az: 0, el: 58, dist: 150, fov: 28, shift: [0, 0] },
   flip: 0, spin: 0,
   explode: all(0), opacity: all(1),
-  focus: [], dim: 0, timeScale: 1, crownOut: 0, crownTurn: 0, wound: -1, dof: 0, labels: [],
+  focus: [], dim: 0, timeScale: 1, crownOut: 0, crownTurn: 0, wound: -1, dof: 0, labels: [], hide: [],
 })
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -86,7 +91,7 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
     timeScale: Math.exp(lerp(Math.log(Math.max(a.timeScale, 1e-4)), Math.log(Math.max(b.timeScale, 1e-4)), t)),
     crownOut: lerp(a.crownOut, b.crownOut, t), crownTurn: lerp(a.crownTurn, b.crownTurn, t),
     wound: a.wound < 0 || b.wound < 0 ? d.wound : lerp(a.wound, b.wound, t),
-    dof: lerp(a.dof, b.dof, t), labels: d.labels,
+    dof: lerp(a.dof, b.dof, t), labels: d.labels, hide: d.hide ?? [],
   }
 }
 
