@@ -24,6 +24,10 @@ export const engine = {
   hide: new Set<string>(),
   /** the r3f camera (read by the harness) */
   camera: null as Camera | null,
+  /** dev harness: renderer, scene and post stack (scripts/perf.mjs toggles stages live) */
+  gl: null as unknown,
+  scene: null as unknown,
+  post: null as unknown,
   /** pin simTime (seconds) for reproducible stills; null = run */
   pin(t: number | null) { if (this.rig) this.rig.pinned = t },
 }

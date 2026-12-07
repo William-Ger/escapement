@@ -58,6 +58,8 @@ function Studio() {
 export function Scene({ quality, explore }: { quality: Quality; explore: boolean }) {
   const { gl, scene, camera, size } = useThree()
   engine.camera = camera
+  engine.gl = gl
+  engine.scene = scene
   const flipG = useMemo(() => new THREE.Group(), [])
   const spinG = useMemo(() => new THREE.Group(), [])
   const watch = useMemo(() => new THREE.Group(), [])
@@ -177,6 +179,9 @@ export function Scene({ quality, explore }: { quality: Quality; explore: boolean
     }
     // the painted pool stays centred under the watch
     if (floor.current) { floor.current.position.x = r.targetWorld.x; floor.current.position.z = r.targetWorld.z }
+    // the jewels are the only refractive parts and are a few pixels wide: their background copy
+    // of the scene does not need full resolution
+    gl.transmissionResolutionScale = 0.35
     gl.shadowMap.autoUpdate = false
     if (engine.frame % 2 === 0) gl.shadowMap.needsUpdate = true
     engine.settled = r.settled

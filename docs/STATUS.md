@@ -12,15 +12,16 @@ Test URLs: `?beat=k` (0–52), `?chapter=n`, `?explore`, `?skipload`, `?dpr=2` (
 - `web/src/three/` engine (sim, rig, materials, finishes, springs, post, explore). `web/src/content/chapters.ts` + `poses.ts` = all copy and camera keyframes. `web/src/story`, `web/src/ui` = scroll story and explore UI. `web/src/state/stage.ts` + `web/src/data/parts.ts` = engine/UI contract.
 - Tools in `web/scripts/`: `shot.mjs` (pose → PNG, `--fps`), `beats.mjs` + `sheet.mjs` (all-beat contact sheets), `scrollrun.mjs` (cold real-scroll run), `verify.mjs` (explore + motion probes).
 
-## In progress: frame rate at full Retina resolution (uncommitted)
-William was disappointed the resolution steps down. Measured at 1440×900 @2x, bridge view:
-baseline 56 fps (p95 35 ms) → 65 fps (p95 17 ms) after:
-- `post.tsx`: N8AO `autoDetectTransparency = false`, `transparencyAware = false` (it was re-rendering the scene twice per frame); AO samples 12 → 6, denoise 4 → 3.
-- `Scene.tsx`: shadow map 4096 → 2048, updated every other frame.
-- `WatchCanvas.tsx`: quality ladder now sheds AO, then bloom, then resolution.
-Still to do: read the four-view fps run (`review/perf/`), compare AO look before/after by eye, run
-`scrollrun.mjs` to see which rung a cold scroll settles on, then commit. Remaining cost: AO pass
-(82 fps without it), composer overhead (127 fps with no post at all).
+## Frame rate at full Retina resolution (done 2026-12-07)
+William wants full resolution kept. Measured at 1440x900 @2x on an M4, uncapped (`web/scripts/perf.mjs`
+does live interleaved A/B of render stages; `shot.mjs --fps` for single numbers):
+- Bridge view 56 -> 71 fps; macro close-up with depth of field 33 -> 57 fps.
+- A cold real-scroll run (`scrollrun.mjs`) now ends at pixel ratio 2 (was 1.5).
+What did it: N8AO transparency passes off; depth of field forced to CSS resolution (its CoC/mask/far
+buffers ignore resolutionScale); `gl.transmissionResolutionScale = 0.35` (only the jewels refract);
+shadow map 2048, every other frame; quality ladder sheds AO, then bloom, then resolution.
+Left on the table: AO still ~3.5 ms, shadows ~2.5 ms; a depth prepass might cut scene shading.
+Not checked: whether the scroll run shed AO on the way (only final pixel ratio is reported).
 
 ## Known weak spots
 - Escapement pacing: action is ~0.5 s in every 7 s at 0.03×; tie beat phase to scroll across beats 26–29.

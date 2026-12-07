@@ -15,7 +15,10 @@ import {
 import { N8AOPostPass } from 'n8ao'
 import { HalfFloatType } from 'three'
 import type { Rig } from './rig'
-import { DEBUG } from './engine'
+import { DEBUG, engine } from './engine'
+
+/** depth of field works at CSS resolution whatever the pixel ratio */
+const dofScale = (pr: number) => Math.min(1, 1 / pr)
 
 export interface Quality { ao: boolean; bloom: boolean }
 
@@ -43,6 +46,18 @@ export function Post({ rig, quality }: { rig: React.RefObject<Rig | null>; quali
     ao.configuration.transparencyAware = false
     composer.addPass(ao)
     const dof = new DepthOfFieldEffect(camera, { focusDistance: 150, focusRange: 40, bokehScale: 0, resolutionScale: 0.5 })
+    // The effect's CoC, mask and far-field buffers ignore resolutionScale and run at drawing-buffer
+    // size: at 2x that is 7-8 ms a frame on an M-series laptop. Blur is low-frequency, so the whole
+    // effect works at CSS resolution; the in-focus image still comes from the full-size frame.
+    const dofBase = dof.setSize.bind(dof)
+    let inDof = false
+    dof.setSize = (w: number, h: number) => {
+      if (inDof) return dofBase(w, h) // the effect re-enters from its own resolution listener
+      inDof = true
+      const k = dofScale(gl.getPixelRatio())
+      dofBase(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)))
+      inDof = false
+    }
     const dofPass = new EffectPass(camera, dof)
     dofPass.enabled = false
     composer.addPass(dofPass)
@@ -56,7 +71,7 @@ export function Post({ rig, quality }: { rig: React.RefObject<Rig | null>; quali
     return { composer, ao, dof, dofPass, bloom, grade, smaa }
   }, [gl, scene, camera])
 
-  useEffect(() => () => p.composer.dispose(), [p])
+  useEffect(() => { engine.post = p; return () => p.composer.dispose() }, [p])
   // r3f sets the drawing-buffer size from dpr; the composer follows the CSS size × pixel ratio
   useEffect(() => { p.composer.setSize(size.width, size.height) }, [p, size.width, size.height, gl])
   useFrame(() => {
@@ -90,7 +105,8 @@ export function Post({ rig, quality }: { rig: React.RefObject<Rig | null>; quali
         p.dof.cocMaterial.adoptCameraSettings(camera)
         // a macro lens: the in-focus slab shrinks with strength and with distance to subject
         p.dof.cocMaterial.focusRange = (3 + 60 * (1 - k) * (1 - k)) * (r.dist / 100)
-        p.dof.bokehScale = 3.5 * k
+        // bokeh radius is in texels of the (smaller) working buffer
+        p.dof.bokehScale = 3.5 * k * dofScale(gl.getPixelRatio())
       }
     }
     if (DEBUG.has('nopost')) gl.render(scene, camera)
