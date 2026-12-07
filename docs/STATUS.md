@@ -1,6 +1,6 @@
 # Escapement — status (2026-12-07)
 
-Scroll-driven 3D explainer of a mechanical watch. Runs end to end; committed locally (no remote).
+Scroll-driven 3D explainer of a mechanical watch. Runs end to end; live at https://escapement.willgerstung.com.
 
 Run: `cd web && npm run dev -- --host 127.0.0.1` → http://127.0.0.1:5183/
 Test URLs: `?beat=k` (0–52), `?chapter=n`, `?explore`, `?skipload`, `?dpr=2` (pins resolution),
@@ -13,7 +13,7 @@ Test URLs: `?beat=k` (0–52), `?chapter=n`, `?explore`, `?skipload`, `?dpr=2` (
 - Tools in `web/scripts/`: `shot.mjs` (pose → PNG, `--fps`), `beats.mjs` + `sheet.mjs` (all-beat contact sheets), `scrollrun.mjs` (cold real-scroll run), `verify.mjs` (explore + motion probes).
 
 ## Frame rate at full Retina resolution (done 2026-12-07)
-William wants full resolution kept. Measured at 1440x900 @2x on an M4, uncapped (`web/scripts/perf.mjs`
+Goal: hold full resolution. Measured at 1440x900 @2x on an M4, uncapped (`web/scripts/perf.mjs`
 does live interleaved A/B of render stages; `shot.mjs --fps` for single numbers):
 - Bridge view 56 -> 71 fps; macro close-up with depth of field 33 -> 57 fps.
 - A cold real-scroll run (`scrollrun.mjs`) now ends at pixel ratio 2 (was 1.5).
@@ -29,5 +29,4 @@ Not checked: whether the scroll run shed AO on the way (only final pixel ratio i
 - Beat 48 copy says the hands move while they are hidden.
 - Mainspring coils read as a band at small size; not inspected at full size.
 - Balance staff stops short of its plate jewel; stem pilot unsupported in the set position (both hidden).
-- Parts are 19 MB uncompressed (compress before deploy). Not deployed.
-- Design libraries: shadcn + one Aceternity idea used; the other five not consulted.
+- Parts are 19 MB uncompressed.

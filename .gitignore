@@ -7,3 +7,4 @@ blender/review/
 review/
 __pycache__/
 .swamp/
+.vercel
