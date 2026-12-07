@@ -28,8 +28,8 @@ const SLOTS: Record<Slot, Params> = {
   gold: { color: lin(1.0, 0.82, 0.52), metalness: 1, roughness: 0.1, envI: 1.0 },
   // heat-blued steel: a thin oxide film over steel → deep blue with a violet/teal shift
   blued_steel: {
-    color: lin(0.10, 0.22, 0.78), metalness: 1, roughness: 0.2, envI: 1.15,
-    sheen: 0.6, sheenRoughness: 0.35, sheenColor: lin(0.42, 0.22, 0.85),
+    color: lin(0.05, 0.10, 0.42), metalness: 1, roughness: 0.16, envI: 1.25,
+    sheen: 0.35, sheenRoughness: 0.35, sheenColor: lin(0.30, 0.16, 0.70),
   },
   ruby: {
     color: lin(1.0, 0.36, 0.42), metalness: 0, roughness: 0.03, ior: 1.76, envI: 1.1,
@@ -37,14 +37,14 @@ const SLOTS: Record<Slot, Params> = {
     emissive: lin(0.55, 0.02, 0.06), emissiveIntensity: 0.18, specularIntensity: 1,
   },
   dial: { color: lin(0.95, 0.93, 0.87), metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.18, envI: 1.5 },
-  dial_print: { color: lin(0.035, 0.035, 0.04), metalness: 0, roughness: 0.32, clearcoat: 0.2, clearcoatRoughness: 0.2, envI: 0.9 },
+  dial_print: { color: lin(0.02, 0.02, 0.024), metalness: 0, roughness: 0.6, envI: 0.25 },
   lume: { color: lin(0.86, 0.9, 0.8), metalness: 0, roughness: 0.65, emissive: lin(0.5, 0.7, 0.5), emissiveIntensity: 0.02, envI: 0.6 },
   case_polished: { color: lin(0.80, 0.81, 0.82), metalness: 1, roughness: 0.045, envI: 1.0 },
   case_brushed: { color: lin(0.77, 0.78, 0.79), metalness: 1, roughness: 0.24, envI: 1.0 },
   sapphire: {
     // reflection-only glass: additive, so whatever is behind stays perfectly crisp
     color: new THREE.Color(0, 0, 0), metalness: 0, roughness: 0.02, ior: 1.77, envI: 1.0,
-    specularColor: lin(0.72, 0.8, 1.0), specularIntensity: 0.22,
+    specularColor: lin(0.72, 0.8, 1.0), specularIntensity: 0.4,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   },
   gasket: { color: lin(0.03, 0.03, 0.03), metalness: 0, roughness: 0.7, envI: 0.5 },

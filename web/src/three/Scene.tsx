@@ -29,11 +29,18 @@ function nowSeconds() {
 function Studio() {
   return (
     <Environment resolution={512} frames={1} environmentIntensity={1}>
+      {/* the tent: a dim warm dome so polished metal never mirrors pure black, brighter overhead */}
+      <mesh scale={900}>
+        <sphereGeometry args={[1, 32, 16]} />
+        <shaderMaterial side={THREE.BackSide} toneMapped={false}
+          vertexShader="varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"
+          fragmentShader="varying vec3 d; void main(){ float h = smoothstep(-0.25, 0.9, d.y); gl_FragColor = vec4(mix(vec3(0.035,0.03,0.026), vec3(0.15,0.14,0.13), h*h), 1.0); }" />
+      </mesh>
       {/* big overhead softbox: broad gradients across plates and bridges */}
-      <Lightformer form="rect" intensity={1.5} color="#fff6ea" scale={[90, 320, 1]} position={[-120, 420, 30]} target={[0, 0, 0]} />
-      <Lightformer form="rect" intensity={1.0} color="#fff6ea" scale={[70, 320, 1]} position={[130, 420, 10]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={2.0} color="#fff6ea" scale={[130, 320, 1]} position={[-120, 420, 30]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={1.3} color="#fff6ea" scale={[110, 320, 1]} position={[130, 420, 10]} target={[0, 0, 0]} />
       {/* key softbox, front left */}
-      <Lightformer form="rect" intensity={1.7} color="#fff3e2" scale={[160, 240, 1]} position={[-300, 220, 220]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={2.0} color="#fff3e2" scale={[200, 260, 1]} position={[-300, 220, 220]} target={[0, 0, 0]} />
       {/* strip lights: crisp highlight lines along bevels and teeth */}
       <Lightformer form="rect" intensity={3.2} color="#ffffff" scale={[22, 420, 1]} position={[340, 160, -40]} target={[0, 0, 0]} />
       <Lightformer form="rect" intensity={2.2} color="#f4f6ff" scale={[420, 18, 1]} position={[0, 140, -360]} target={[0, 0, 0]} />
@@ -127,7 +134,7 @@ export function Scene({ quality, explore }: { quality: Quality; explore: boolean
   useEffect(() => {
     scene.background = BACKGROUND
     scene.fog = new THREE.Fog(BACKGROUND, 200, 600)
-    gl.toneMappingExposure = 1.25
+    gl.toneMappingExposure = 1.3
     return () => { scene.fog = null }
   }, [scene, gl])
 
@@ -179,8 +186,8 @@ export function Scene({ quality, explore }: { quality: Quality; explore: boolean
   return (
     <>
       <Studio />
-      <ambientLight intensity={0.02} color="#ffe9d6" />
-      <directionalLight ref={key} castShadow intensity={DEBUG.has('nokey') ? 0 : 0.45} color="#fff4e6" position={[-90, 260, 120]} />
+      <ambientLight intensity={0.03} color="#ffe9d6" />
+      <directionalLight ref={key} castShadow intensity={DEBUG.has('nokey') ? 0 : 0.75} color="#fff4e6" position={[-90, 260, 120]} />
       <primitive object={watch} />
       <mesh ref={floor} rotation-x={-Math.PI / 2} position-y={-7} receiveShadow material={floorMat}>
         <planeGeometry args={[420, 420]} />
