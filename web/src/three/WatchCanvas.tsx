@@ -26,17 +26,19 @@ const QUERY = typeof window !== 'undefined' ? new URLSearchParams(window.locatio
 const PINNED_DPR = QUERY.has('dpr') ? Number(QUERY.get('dpr')) : null
 // (AO sample count is fixed: changing it recompiles the AO shader, a 100 ms+ stall)
 const LADDER = [
+  // resolution is the last thing to go: shed effects at full pixel ratio first
   { dpr: 2, ao: true, bloom: true },
-  { dpr: 1.75, ao: true, bloom: true },
-  { dpr: 1.5, ao: true, bloom: true },
-  { dpr: 1.25, ao: true, bloom: true },
-  { dpr: 1, ao: true, bloom: false },
+  { dpr: 2, ao: false, bloom: true },
+  { dpr: 2, ao: false, bloom: false },
+  { dpr: 1.75, ao: false, bloom: false },
+  { dpr: 1.5, ao: false, bloom: false },
+  { dpr: 1.25, ao: false, bloom: false },
   { dpr: 1, ao: false, bloom: false },
 ]
 
 export function WatchCanvas() {
   const mode = useUI((s) => s.mode)
-  // quality ladder: drop pixel ratio first, then AO samples, then bloom (one rung per ~1 s decision)
+  // quality ladder: drop AO first, then bloom, then pixel ratio (one rung per ~1 s decision)
   const [level, setLevel] = useState(0)
   const rung = PINNED_DPR !== null ? { dpr: PINNED_DPR, ao: true, bloom: true } : LADDER[level]
   const dpr = Math.min(DPR_MAX, rung.dpr)

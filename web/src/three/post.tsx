@@ -34,9 +34,13 @@ export function Post({ rig, quality }: { rig: React.RefObject<Rig | null>; quali
     composer.addPass(new RenderPass(scene, camera))
     const ao = new N8AOPostPass(scene, camera, 1, 1)
     Object.assign(ao.configuration, {
-      aoRadius: 2.2, distanceFalloff: 0.6, intensity: 3, aoSamples: 12, denoiseSamples: 4,
+      aoRadius: 2.2, distanceFalloff: 0.6, intensity: 3, aoSamples: 6, denoiseSamples: 3,
       denoiseRadius: 8, denoiseIterations: 1, halfRes: true,
     })
+    // N8AO auto-detects transparent materials (the crystals, any fading part) and then re-renders
+    // the scene twice more every frame for transparency-aware AO. Not worth a third of the frame.
+    ;(ao as unknown as { autoDetectTransparency: boolean }).autoDetectTransparency = false
+    ao.configuration.transparencyAware = false
     composer.addPass(ao)
     const dof = new DepthOfFieldEffect(camera, { focusDistance: 150, focusRange: 40, bokehScale: 0, resolutionScale: 0.5 })
     const dofPass = new EffectPass(camera, dof)

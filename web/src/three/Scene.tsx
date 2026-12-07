@@ -145,11 +145,11 @@ export function Scene({ quality, explore }: { quality: Quality; explore: boolean
     const c = k.shadow.camera as THREE.OrthographicCamera
     c.left = -42; c.right = 42; c.top = 42; c.bottom = -42; c.near = 50; c.far = 520
     c.updateProjectionMatrix()
-    k.shadow.mapSize.set(4096, 4096)
+    k.shadow.mapSize.set(2048, 2048)
     k.shadow.bias = -0.00012
     k.shadow.normalBias = 0.012
     k.shadow.radius = 3
-    k.shadow.blurSamples = 12
+    k.shadow.blurSamples = 8
   }, [])
 
   useFrame((state, dt) => {
@@ -177,6 +177,8 @@ export function Scene({ quality, explore }: { quality: Quality; explore: boolean
     }
     // the painted pool stays centred under the watch
     if (floor.current) { floor.current.position.x = r.targetWorld.x; floor.current.position.z = r.targetWorld.z }
+    gl.shadowMap.autoUpdate = false
+    if (engine.frame % 2 === 0) gl.shadowMap.needsUpdate = true
     engine.settled = r.settled
     engine.frame++
   })
