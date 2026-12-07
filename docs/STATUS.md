@@ -23,6 +23,14 @@ shadow map 2048, every other frame; quality ladder sheds AO, then bloom, then re
 Left on the table: AO still ~3.5 ms, shadows ~2.5 ms; a depth prepass might cut scene shading.
 Not checked: whether the scroll run shed AO on the way (only final pixel ratio is reported).
 
+## Calibre G-02 and search (2026-12-07)
+- `/tourbillon` is Calibre G-02 (spec/G02.md). Parts in web/public/parts/g02, scripts in blender/parts/g02
+  (`CALIBRE=g02`), calibre abstraction in web/src/calibre, `blender/tourbillon.blend` via `build_blend.py -- --g02`.
+- `web/scripts/prerender.mjs` (part of `npm run build`) writes the full chapter and part copy into
+  dist/index.html and dist/tourbillon/index.html, plus head metadata, JSON-LD, sitemap.xml, robots.txt.
+- Open on G-02: exploded-beat label over the plate is hard to read; the minute beat's cage label
+  overlaps the text column; header link vs rail unchecked at narrow widths; tourbillon bridge is a plain bar.
+
 ## Known weak spots
 - Escapement pacing: action is ~0.5 s in every 7 s at 0.03×; tie beat phase to scroll across beats 26–29.
 - Time-setting: not confirmed that the hands advance when the crown is turned in the set position.
