@@ -1,0 +1,30 @@
+{
+ "name": "pallet_fork",
+ "tris": 5764,
+ "bboxMin": [
+  -1.2134,
+  -1.7969,
+  -2.15
+ ],
+ "bboxMax": [
+  2.7644,
+  1.7279,
+  -0.9
+ ],
+ "materials": [
+  "steel_polished",
+  "ruby"
+ ],
+ "meta": {
+  "headingDeg": -30.032609223287114,
+  "note": "lever axis baked along headingDeg (P->balance); stones z (-1.84, -1.5), body z (-1.6, -1.46)",
+  "guardDartTipLocal": [
+   2.558263751900513,
+   -1.4789562453676277
+  ],
+  "dartZ": [
+   -1.745,
+   -1.675
+  ]
+ }
+}

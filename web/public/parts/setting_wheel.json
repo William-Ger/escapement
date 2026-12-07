@@ -1,0 +1,34 @@
+{
+ "name": "setting_wheel",
+ "tris": 11072,
+ "bboxMin": [
+  -1.695,
+  -1.695,
+  -1.9
+ ],
+ "bboxMax": [
+  1.695,
+  1.695,
+  0.35
+ ],
+ "materials": [
+  "steel_polished"
+ ],
+ "meta": {
+  "bore": 0.3,
+  "shankR": 0.55,
+  "shankZ": [
+   -1.42,
+   0.1
+  ],
+  "lowerTeethZ": [
+   -1.9,
+   -1.42
+  ],
+  "upperTeethZ": [
+   0.1,
+   0.35
+  ],
+  "tipR": 1.695
+ }
+}

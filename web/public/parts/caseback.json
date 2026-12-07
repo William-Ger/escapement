@@ -1,0 +1,23 @@
+{
+ "name": "caseback",
+ "tris": 14561,
+ "bboxMin": [
+  -20.4,
+  -20.4,
+  -6.2
+ ],
+ "bboxMax": [
+  20.4,
+  20.4,
+  -4.8
+ ],
+ "materials": [
+  "case_polished",
+  "case_brushed"
+ ],
+ "meta": {
+  "windowR": 15.0,
+  "outerZ": -6.2,
+  "notches": 6
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "name": "crown_wheel",
+ "tris": 21760,
+ "bboxMin": [
+  -5.4197,
+  -5.4197,
+  -4.485
+ ],
+ "bboxMax": [
+  5.4197,
+  5.4197,
+  -4.0
+ ],
+ "materials": [
+  "steel_polished",
+  "blued_steel"
+ ],
+ "meta": {
+  "teeth": "wolf; steep flank on -theta side (same handedness as the ratchet)",
+  "faceZ": -4.35,
+  "screwTopZ": -4.485,
+  "boreForCore": 0.905,
+  "note": "the winding pinion engages the underside of the rim at x = 17.46 (crown-gear contact)"
+ }
+}

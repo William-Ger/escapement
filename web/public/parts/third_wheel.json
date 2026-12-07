@@ -1,19 +1,25 @@
 {
  "name": "third_wheel",
- "tris": 11552,
+ "tris": 17824,
  "bboxMin": [
   -4.695,
   -4.695,
-  -3.42
+  -3.45
  ],
  "bboxMax": [
   4.695,
   4.695,
-  -0.95
+  -0.9
  ],
  "materials": [
   "brass",
   "steel_polished"
  ],
- "meta": {}
+ "meta": {
+  "pivotR": 0.075,
+  "pivotTips": [
+   -3.45,
+   -0.9
+  ]
+ }
 }

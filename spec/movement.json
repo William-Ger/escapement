@@ -61,7 +61,7 @@
   },
   "intermediateSetting": {
    "xy": [
-    7.8,
+    8.4,
     0
    ]
   },
@@ -404,5 +404,9 @@
    25.6
   ],
   "crownPull": 0.8
+ },
+ "notes": {
+  "fourthArborTipZ": 1.69,
+  "corrections": "intermediateSetting moved 7.8 -> 8.4 (3.6+2.7+2.1); fourth arbor tip 1.75 -> 1.69 to clear the hour hand"
  }
 }

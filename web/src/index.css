@@ -1,1 +1,94 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Editorial horology: a technical plate from a watchmaking treatise, rendered live. */
+@theme {
+  --color-ink: #0d0b09;
+  --color-ink-2: #15120e;
+  --color-ivory: #ece6d8;
+  --color-ivory-dim: #b9b2a3;
+  --color-ivory-faint: #958e80;
+  --color-brass: #c9a25a;
+  --color-brass-dim: #8a7140;
+  --color-ruby: #b3122e;
+  --color-ruby-bright: #e0435c;
+  --color-hairline: rgb(236 230 216 / 0.16);
+
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* shadcn tokens mapped onto the palette */
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-ivory);
+  --color-primary: var(--color-brass);
+  --color-primary-foreground: var(--color-ink);
+  --color-secondary: var(--color-ink-2);
+  --color-secondary-foreground: var(--color-ivory);
+  --color-muted: rgb(236 230 216 / 0.14);
+  --color-muted-foreground: var(--color-ivory-dim);
+  --color-accent: rgb(201 162 90 / 0.12);
+  --color-accent-foreground: var(--color-ivory);
+  --color-popover: #12100c;
+  --color-popover-foreground: var(--color-ivory);
+  --color-border: var(--color-hairline);
+  --color-input: var(--color-hairline);
+  --color-ring: var(--color-brass);
+  --color-destructive: var(--color-ruby);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+  html.locked, html.locked body { overflow: hidden; }
+  body { margin: 0; min-height: 100svh; }
+  ::selection { background: rgb(201 162 90 / 0.35); color: var(--color-ivory); }
+  :focus-visible { outline: 1px solid var(--color-brass); outline-offset: 3px; }
+  * { border-color: var(--color-hairline); }
+}
+
+@layer components {
+  /* display serif with optical sizing; the big sizes get the high-contrast cut */
+  .display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 30, "WONK" 0;
+    letter-spacing: -0.012em;
+    font-weight: 380;
+  }
+  .smallcaps {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.6875rem;
+    font-weight: 400;
+  }
+  .measure { max-width: 34em; }
+  .copy p { text-wrap: pretty; hanging-punctuation: first; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* local scrims: only where legibility needs it */
+  .scrim-left { background: linear-gradient(90deg, rgb(13 11 9 / 0.78) 0%, rgb(13 11 9 / 0.5) 34%, rgb(13 11 9 / 0) 56%); }
+  .scrim-right { background: linear-gradient(270deg, rgb(13 11 9 / 0.78) 0%, rgb(13 11 9 / 0.5) 34%, rgb(13 11 9 / 0) 56%); }
+  .scrim-left-strong { background: linear-gradient(90deg, rgb(13 11 9 / 0.94) 0%, rgb(13 11 9 / 0.9) 44%, rgb(13 11 9 / 0.6) 55%, rgb(13 11 9 / 0) 68%); }
+  .scrim-right-strong { background: linear-gradient(270deg, rgb(13 11 9 / 0.94) 0%, rgb(13 11 9 / 0.9) 44%, rgb(13 11 9 / 0.6) 55%, rgb(13 11 9 / 0) 68%); }
+  .scrim-bottom { background: linear-gradient(0deg, rgb(13 11 9 / 0.94) 0%, rgb(13 11 9 / 0.86) 62%, rgb(13 11 9 / 0) 100%); }
+  .panel { background: rgb(13 11 9 / 0.88); border: 1px solid var(--color-hairline); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

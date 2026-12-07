@@ -1,0 +1,21 @@
+{
+ "name": "strap_bottom",
+ "tris": 4334,
+ "bboxMin": [
+  -10.925,
+  -37.575,
+  -7.7675
+ ],
+ "bboxMax": [
+  10.925,
+  -18.9183,
+  0.1229
+ ],
+ "materials": [
+  "leather"
+ ],
+ "meta": {
+  "springBarY": -23.9,
+  "springBarZ": -1.7
+ }
+}

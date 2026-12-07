@@ -1,0 +1,986 @@
+{
+ "status": "built; all parts authored at the origin (rotating parts), phase convention verified on the exported GLBs",
+ "specConflicts": [
+  {
+   "id": "intermediateSettingXY",
+   "issue": "arbors.intermediateSetting.xy (7.8, 0) does not mesh. minute(36 x m0.15, rp 2.7) to intermediate(28 x m0.15, rp 2.1) needs centre distance 4.8 (spec gives 4.2); intermediate to setting(20 x m0.15, rp 1.5) needs 3.6 (spec gives 4.2).",
+   "fix": "arbors.intermediateSetting.xy = [8.4, 0]  (the only point at 4.8 from minute and 3.6 from setting). Gears are built to spec z and m; structure must put the intermediate-setting post at (8.4, 0)."
+  },
+  {
+   "id": "balanceSwingKeepOut",
+   "issue": "keepOut.balanceSwing (r 5.6 about (9.2,-8.6), z -4.4..-1.0) is entered in plan by the fourth wheel (tip r 3.99 about (0,-7.5), z -2.66..-2.54: 0.33 mm) and by the crown wheel (tip r 5.42 about (12.26,0), z -4.35..-4.0: ~1.9 mm).",
+   "fix": "Not fixable inside gear geometry. Balance rim outer radius must stay <= ~5.2 at z -2.66..-2.54; nothing of the balance cock / shock setting above z -4.0 may come within 5.5 of the crown wheel axis."
+  },
+  {
+   "id": "fourthArborVsHourHand",
+   "issue": "Spec fourth-arbor top z +1.75 collides with hand_hour: its blade underside is z 1.72 at r 7..8.5 (tip r 10.4) and sweeps over the seconds axis (0,-7.5) at r 7.5.",
+   "fix": "DEVIATION applied: fourth arbor ends at z +1.69, flush with the seconds-hand pipe top (hand_seconds z 1.52..1.69); hour blade clears it and the seconds hand by 0.03. Lead: set the spec value to 1.69 (or raise the hour hand)."
+  }
+ ],
+ "toothNotes": {
+  "trainAndMotionWorks": "watchlib gear_outline (tip_pts 8). minuteWheel, intermediateSettingWheel, settingWheel use tooth thickness 1.38 m (was 1.5 m) for backlash on the wheel-on-wheel setting pairs.",
+  "winding": "ratchet + crown: wolf teeth, add 1.10 m, ded 1.45 m, thickness 1.32 m; the addendum leans so the steep flank is on the -theta side of each tooth in the wheel's own frame (tooth centre = midpoint of pitch-circle thickness, on +X). Click must bear on the steep (-theta) face: it blocks - rotation of the ratchet; winding turns the ratchet/arbor +, crown wheel -."
+ },
+ "interfaces": {
+  "plateHoles": {
+   "barrel_arbor": {
+    "xy": [
+     2.3294,
+     8.6933
+    ],
+    "z": [
+     [
+      -1.002,
+      -0.452
+     ]
+    ],
+    "holeR": 0.6
+   },
+   "center_wheel": {
+    "xy": [
+     0,
+     0
+    ],
+    "z": [
+     [
+      -1.002,
+      -0.002
+     ]
+    ],
+    "holeR": 0.38
+   },
+   "third_wheel": {
+    "xy": [
+     -4.1337,
+     -4.513
+    ],
+    "z": [
+     [
+      -1.002,
+      -0.902
+     ]
+    ],
+    "holeR": 0.075
+   },
+   "fourth_wheel": {
+    "xy": [
+     0,
+     -7.5
+    ],
+    "z": [
+     [
+      -1.002,
+      -0.002
+     ]
+    ],
+    "holeR": 0.1
+   },
+   "setting_wheel": {
+    "xy": [
+     12.0,
+     0
+    ],
+    "z": [
+     [
+      -1.002,
+      -0.002
+     ]
+    ],
+    "holeR": 0.55
+   }
+  },
+  "bridgeHoles": {
+   "barrel_arbor": {
+    "xy": [
+     2.3294,
+     8.6933
+    ],
+    "z": [
+     [
+      -4.002,
+      -3.302
+     ]
+    ],
+    "holeR": 0.9
+   },
+   "center_wheel": {
+    "xy": [
+     0,
+     0
+    ],
+    "z": [
+     [
+      -3.452,
+      -3.302
+     ]
+    ],
+    "holeR": 0.1
+   },
+   "third_wheel": {
+    "xy": [
+     -4.1337,
+     -4.513
+    ],
+    "z": [
+     [
+      -3.452,
+      -3.302
+     ]
+    ],
+    "holeR": 0.075
+   },
+   "fourth_wheel": {
+    "xy": [
+     0,
+     -7.5
+    ],
+    "z": [
+     [
+      -3.452,
+      -3.302
+     ]
+    ],
+    "holeR": 0.075
+   }
+  },
+  "pivots": {
+   "center": {
+    "r": 0.1,
+    "bridgeTip": -3.45,
+    "plateJournal": "r 0.38 through the plate, then r 0.29 to +0.95"
+   },
+   "third": {
+    "r": 0.075,
+    "tips": [
+     -3.45,
+     -0.9
+    ]
+   },
+   "fourth": {
+    "r": 0.075,
+    "bridgeTip": -3.45,
+    "plateSide": "r 0.10 through the plate jewel, r 0.12 hand seat, tip +1.69"
+   },
+   "barrelArbor": {
+    "plateJournal": "r 0.60 to z -0.45",
+    "bridgeJournal": "r 0.90, z -4.0..-2.8",
+    "square": "half 0.62, z -4.18..-4.0",
+    "top": -4.4
+   }
+  },
+  "posts": {
+   "minuteWheel": "bore r 0.25 at (3.6, 0), wheel bottom (rivet) at z 0.07",
+   "intermediateSettingWheel": "bore r 0.30 at (8.4, 0) (proposed fix)",
+   "settingWheel": "bore r 0.30 along its whole length at (12, 0); shank r 0.55 through the plate"
+  },
+  "handSeats": {
+   "minute (cannon pinion)": "r 0.445, z 1.88..2.10",
+   "hour (hour wheel)": "r 0.745, z 1.45..1.80; tube r 0.80 below 1.45 (dial hole must clear r 0.80)",
+   "seconds (fourth arbor)": "r 0.12, z ~0.1..1.62, domed tip at +1.69 (spec +1.75, see specConflicts)"
+  },
+  "hooks": {
+   "barrel": {
+    "angleDeg": 0.0,
+    "steepFace": "radial at angle 0, ramp towards +theta",
+    "r": [
+     6.78,
+     7.0
+    ],
+    "z": [
+     -2.35,
+     -1.48
+    ]
+   },
+   "barrelArbor": {
+    "angleDeg": 0.0,
+    "steepFace": "radial at angle 0, ramp towards -theta",
+    "r": [
+     1.3,
+     1.47
+    ],
+    "z": [
+     -2.22,
+     -1.62
+    ]
+   }
+  },
+  "settingWheelLowerTeeth": "20 teeth m0.15 at z -1.9..-1.42, tip r 1.695 about (12, 0): the sliding pinion's contrate teeth engage here in the set position (inside stemCorridor by design); 0.2 above the stem (top z -2.1)",
+  "crownWheel": "all geometry at z <= -4.0; winding pinion must reach the rim underside at x = 17.46 through the barrel-bridge slot",
+  "ratchetZoneNearCentre": "ratchet wheel tip r 8.22 about the barrel arbor comes within 0.78 mm of the centre arbor at z -4.44..-4.0: nothing (centre jewel setting, screws) may stand proud of the barrel bridge (z < -4.0) there"
+ },
+ "runtimeCoupling": "ratchet_wheel turns with barrel_arbor (square); barrel_lid turns with barrel; cannon_pinion turns with center_wheel (friction fit). Screws are part of their wheel meshes and turn with them.",
+ "dialChecked": "dial centre hole r 1.0 clears the hour tube r 0.80; sub-seconds hole r 0.35 clears the fourth arbor r 0.13",
+ "assemblyChecks": {
+  "phase": {
+   "barrelTeeth": {
+    "part": "barrel",
+    "teethFound": 78,
+    "teethSpec": 78,
+    "tipR": 8.06,
+    "tipRExpected": 8.06,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "ratchetWheel": {
+    "part": "ratchet_wheel",
+    "teethFound": 80,
+    "teethSpec": 80,
+    "tipR": 8.22,
+    "tipRExpected": 8.22,
+    "apexOffsetDeg": -0.475,
+    "expectedDeg": -0.397,
+    "maxDevDeg": 0.157,
+    "ok": true
+   },
+   "centerPinion": {
+    "part": "center_wheel",
+    "teethFound": 12,
+    "teethSpec": 12,
+    "tipR": 1.39,
+    "tipRExpected": 1.39,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.686,
+    "ok": true
+   },
+   "centerWheel": {
+    "part": "center_wheel",
+    "teethFound": 64,
+    "teethSpec": 64,
+    "tipR": 5.661,
+    "tipRExpected": 5.661,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "cannonPinion": {
+    "part": "cannon_pinion",
+    "teethFound": 12,
+    "teethSpec": 12,
+    "tipR": 1.0425,
+    "tipRExpected": 1.0425,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.686,
+    "ok": true
+   },
+   "hourWheel": {
+    "part": "hour_wheel",
+    "teethFound": 40,
+    "teethSpec": 40,
+    "tipR": 3.0672,
+    "tipRExpected": 3.0672,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "thirdPinion": {
+    "part": "third_wheel",
+    "teethFound": 8,
+    "teethSpec": 8,
+    "tipR": 0.8415,
+    "tipRExpected": 0.8415,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 1.03,
+    "ok": true
+   },
+   "thirdWheel": {
+    "part": "third_wheel",
+    "teethFound": 60,
+    "teethSpec": 60,
+    "tipR": 4.695,
+    "tipRExpected": 4.695,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "fourthPinion": {
+    "part": "fourth_wheel",
+    "teethFound": 8,
+    "teethSpec": 8,
+    "tipR": 0.7425,
+    "tipRExpected": 0.7425,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 1.03,
+    "ok": true
+   },
+   "fourthWheel": {
+    "part": "fourth_wheel",
+    "teethFound": 70,
+    "teethSpec": 70,
+    "tipR": 3.993,
+    "tipRExpected": 3.993,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "crownWheel": {
+    "part": "crown_wheel",
+    "teethFound": 52,
+    "teethSpec": 52,
+    "tipR": 5.42,
+    "tipRExpected": 5.42,
+    "apexOffsetDeg": -0.731,
+    "expectedDeg": -0.611,
+    "maxDevDeg": 0.241,
+    "ok": true
+   },
+   "minuteWheel": {
+    "part": "minute_wheel",
+    "teethFound": 36,
+    "teethSpec": 36,
+    "tipR": 2.895,
+    "tipRExpected": 2.895,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "minutePinion": {
+    "part": "minute_wheel",
+    "teethFound": 10,
+    "teethSpec": 10,
+    "tipR": 0.8568,
+    "tipRExpected": 0.8568,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.824,
+    "ok": true
+   },
+   "intermediateSettingWheel": {
+    "part": "intermediate_setting_wheel",
+    "teethFound": 28,
+    "teethSpec": 28,
+    "tipR": 2.295,
+    "tipRExpected": 2.295,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   },
+   "settingWheel": {
+    "part": "setting_wheel",
+    "teethFound": 20,
+    "teethSpec": 20,
+    "tipR": 1.695,
+    "tipRExpected": 1.695,
+    "apexOffsetDeg": 0.0,
+    "expectedDeg": 0.0,
+    "maxDevDeg": 0.0,
+    "ok": true
+   }
+  },
+  "sweep": {
+   "barrelTeeth->centerPinion": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0491,
+    "ok": true
+   },
+   "centerWheel->thirdPinion": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0418,
+    "ok": true
+   },
+   "thirdWheel->fourthPinion": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0368,
+    "ok": true
+   },
+   "fourthWheel->escapePinion": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.026,
+    "ok": true
+   },
+   "ratchetWheel->crownWheel": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0426,
+    "ok": true
+   },
+   "cannonPinion->minuteWheel": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0458,
+    "ok": true
+   },
+   "minutePinion->hourWheel": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0354,
+    "ok": true
+   },
+   "minuteWheel->intermediateSettingWheel": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0286,
+    "ok": true,
+    "atSpecXY": {
+     "centreDistance": 4.2,
+     "needed": 4.8,
+     "tipOverlapOrGap": 0.99
+    },
+    "sweepAtSpecXY": {
+     "maxPenetration": 0.564,
+     "minClearance": 9.0,
+     "ok": false
+    }
+   },
+   "intermediateSettingWheel->settingWheel": {
+    "maxPenetration": 0.0,
+    "minClearance": 0.0286,
+    "ok": true,
+    "atSpecXY": {
+     "centreDistance": 4.2,
+     "needed": 3.6,
+     "tipOverlapOrGap": -0.21
+    },
+    "sweepAtSpecXY": {
+     "maxPenetration": 0.0,
+     "minClearance": 0.3273,
+     "ok": true
+    }
+   }
+  },
+  "pairs": [
+   {
+    "a": "barrel",
+    "b": "center_wheel",
+    "dist": 9.0,
+    "overlaps": [
+     [
+      -1.502,
+      -1.102,
+      0.45
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.455
+   },
+   {
+    "a": "barrel_arbor",
+    "b": "ratchet_wheel",
+    "coaxial": true,
+    "overlaps": [
+     [
+      -4.312,
+      -4.002,
+      0.8591
+     ]
+    ],
+    "status": "by design: square keyed fit (non-round, rotate together) and the ratchet screw threads onto the arbor stub"
+   },
+   {
+    "a": "ratchet_wheel",
+    "b": "crown_wheel",
+    "dist": 13.1999,
+    "overlaps": [
+     [
+      -4.352,
+      -4.002,
+      0.4401
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.4451
+   },
+   {
+    "a": "center_wheel",
+    "b": "third_wheel",
+    "dist": 6.12,
+    "overlaps": [
+     [
+      -3.072,
+      -2.932,
+      0.3825
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.3875
+   },
+   {
+    "a": "cannon_pinion",
+    "b": "minute_wheel",
+    "dist": 3.6,
+    "overlaps": [
+     [
+      0.098,
+      0.348,
+      0.3375
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.3425
+   },
+   {
+    "a": "hour_wheel",
+    "b": "minute_wheel",
+    "dist": 3.6,
+    "overlaps": [
+     [
+      0.448,
+      0.698,
+      0.324
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.329
+   },
+   {
+    "a": "third_wheel",
+    "b": "fourth_wheel",
+    "dist": 5.1,
+    "overlaps": [
+     [
+      -2.272,
+      -2.132,
+      0.3375
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.3425
+   },
+   {
+    "a": "fourth_wheel",
+    "b": "escape_standin",
+    "dist": 4.235,
+    "overlaps": [
+     [
+      -2.662,
+      -2.542,
+      0.2475
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.2525
+   },
+   {
+    "a": "minute_wheel",
+    "b": "intermediate_setting_wheel",
+    "dist": 4.8,
+    "overlaps": [
+     [
+      0.098,
+      0.348,
+      0.39
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.395
+   },
+   {
+    "a": "intermediate_setting_wheel",
+    "b": "setting_wheel",
+    "dist": 3.6,
+    "overlaps": [
+     [
+      0.098,
+      0.348,
+      0.39
+     ]
+    ],
+    "status": "mesh (expected)",
+    "meshAllowance": 0.395
+   }
+  ],
+  "keepOuts": [
+   {
+    "part": "fourth_wheel",
+    "keepOut": "balanceSwing",
+    "z": [
+     [
+      -2.662,
+      -2.542,
+      0.3275
+     ]
+    ]
+   },
+   {
+    "part": "crown_wheel",
+    "keepOut": "balanceSwing",
+    "z": [
+     [
+      -4.352,
+      -4.002,
+      1.891
+     ]
+    ]
+   },
+   {
+    "part": "setting_wheel",
+    "keepOut": "stemCorridor",
+    "z": [
+     [
+      -1.902,
+      -1.302,
+      1.695
+     ]
+    ]
+   }
+  ]
+ },
+ "parts": {
+  "barrel": {
+   "tris": 24516,
+   "bboxMin": [
+    -8.06,
+    -8.0535,
+    -2.7
+   ],
+   "bboxMax": [
+    8.06,
+    8.0535,
+    -1.08
+   ],
+   "materials": [
+    "brass"
+   ],
+   "innerRadius": 7.0,
+   "outerWallRadius": 7.42,
+   "floorZ": [
+    -1.3,
+    -1.08
+   ],
+   "rimZ": -2.7,
+   "lidGroove": {
+    "r": 7.14,
+    "z": [
+     -2.7,
+     -2.58
+    ]
+   },
+   "bore": 0.905,
+   "hook": {
+    "angleDeg": 0.0,
+    "steepFace": "radial at angle 0, ramp towards +theta",
+    "r": [
+     6.78,
+     7.0
+    ],
+    "z": [
+     -2.35,
+     -1.48
+    ]
+   }
+  },
+  "barrel_lid": {
+   "tris": 7120,
+   "bboxMin": [
+    -7.115,
+    -7.115,
+    -2.7
+   ],
+   "bboxMax": [
+    7.115,
+    7.115,
+    -2.555
+   ],
+   "materials": [
+    "brass"
+   ],
+   "bore": 0.905,
+   "radius": 7.115,
+   "z": [
+    -2.7,
+    -2.555
+   ]
+  },
+  "barrel_arbor": {
+   "tris": 6424,
+   "bboxMin": [
+    -1.3,
+    -1.3,
+    -4.4
+   ],
+   "bboxMax": [
+    1.4692,
+    1.3,
+    -0.45
+   ],
+   "materials": [
+    "steel_polished"
+   ],
+   "coreRadius": 1.3,
+   "coreZ": [
+    -2.545,
+    -1.31
+   ],
+   "squareHalf": 0.62,
+   "squareZ": [
+    -4.18,
+    -4.0
+   ],
+   "bridgeJournalR": 0.9,
+   "bridgeJournalZ": [
+    -4.0,
+    -2.8
+   ],
+   "plateJournalR": 0.6,
+   "plateJournalZ": [
+    -1.08,
+    -0.45
+   ],
+   "topZ": -4.4,
+   "hook": {
+    "angleDeg": 0.0,
+    "steepFace": "radial at angle 0, ramp towards -theta",
+    "r": [
+     1.3,
+     1.47
+    ],
+    "z": [
+     -2.22,
+     -1.62
+    ]
+   }
+  },
+  "center_wheel": {
+   "tris": 20000,
+   "bboxMin": [
+    -5.661,
+    -5.661,
+    -3.45
+   ],
+   "bboxMax": [
+    5.661,
+    5.661,
+    0.95
+   ],
+   "materials": [
+    "brass",
+    "steel_polished"
+   ],
+   "pivotR": 0.1,
+   "pivotTip": -3.45,
+   "plateJournalR": 0.38,
+   "plateJournalZ": [
+    -1.03,
+    0.02
+   ],
+   "cannonSeatR": 0.29,
+   "topZ": 0.95
+  },
+  "third_wheel": {
+   "tris": 17824,
+   "bboxMin": [
+    -4.695,
+    -4.695,
+    -3.45
+   ],
+   "bboxMax": [
+    4.695,
+    4.695,
+    -0.9
+   ],
+   "materials": [
+    "brass",
+    "steel_polished"
+   ],
+   "pivotR": 0.075,
+   "pivotTips": [
+    -3.45,
+    -0.9
+   ]
+  },
+  "fourth_wheel": {
+   "tris": 19424,
+   "bboxMin": [
+    -3.993,
+    -3.989,
+    -3.45
+   ],
+   "bboxMax": [
+    3.993,
+    3.989,
+    1.69
+   ],
+   "materials": [
+    "brass",
+    "steel_polished"
+   ],
+   "pivotR": 0.075,
+   "pivotTip": -3.45,
+   "plateJournalR": 0.1,
+   "plateJournalZ": [
+    -1.08,
+    0.06
+   ],
+   "handSeatR": 0.12,
+   "topZ": 1.69,
+   "specTopZ": 1.75
+  },
+  "ratchet_wheel": {
+   "tris": 27710,
+   "bboxMin": [
+    -8.2198,
+    -8.2198,
+    -4.44
+   ],
+   "bboxMax": [
+    8.2198,
+    8.2198,
+    -4.0
+   ],
+   "materials": [
+    "steel_polished",
+    "blued_steel"
+   ],
+   "teeth": "wolf; steep flank on -theta side of each tooth (click blocks - rotation)",
+   "faceZ": -4.35,
+   "fieldZ": -4.27,
+   "ringZ": -4.33,
+   "recessFloorZ": -4.16,
+   "screwTopZ": -4.44,
+   "squareHoleHalf": 0.63,
+   "underReliefR": [
+    1.9,
+    6.6
+   ]
+  },
+  "crown_wheel": {
+   "tris": 21760,
+   "bboxMin": [
+    -5.4197,
+    -5.4197,
+    -4.485
+   ],
+   "bboxMax": [
+    5.4197,
+    5.4197,
+    -4.0
+   ],
+   "materials": [
+    "steel_polished",
+    "blued_steel"
+   ],
+   "teeth": "wolf; steep flank on -theta side (same handedness as the ratchet)",
+   "faceZ": -4.35,
+   "screwTopZ": -4.485,
+   "boreForCore": 0.905,
+   "note": "the winding pinion engages the underside of the rim at x = 17.46 (crown-gear contact)"
+  },
+  "cannon_pinion": {
+   "tris": 4704,
+   "bboxMin": [
+    -1.0425,
+    -1.0425,
+    0.1
+   ],
+   "bboxMax": [
+    1.0425,
+    1.0425,
+    2.1
+   ],
+   "materials": [
+    "steel_polished"
+   ],
+   "bore": 0.3,
+   "tubeOuterR": 0.5,
+   "minuteHandSeatR": 0.445,
+   "minuteHandSeatZ": [
+    1.88,
+    2.1
+   ]
+  },
+  "minute_wheel": {
+   "tris": 13140,
+   "bboxMin": [
+    -2.895,
+    -2.895,
+    0.07
+   ],
+   "bboxMax": [
+    2.895,
+    2.895,
+    0.75
+   ],
+   "materials": [
+    "brass",
+    "steel_polished"
+   ],
+   "postBore": 0.25,
+   "z": [
+    0.07,
+    0.75
+   ]
+  },
+  "hour_wheel": {
+   "tris": 12856,
+   "bboxMin": [
+    -3.0672,
+    -3.0672,
+    0.45
+   ],
+   "bboxMax": [
+    3.0672,
+    3.0672,
+    1.8
+   ],
+   "materials": [
+    "brass"
+   ],
+   "bore": 0.56,
+   "tubeOuterR": 0.8,
+   "hourHandSeatR": 0.745,
+   "hourHandSeatZ": [
+    1.45,
+    1.8
+   ]
+  },
+  "intermediate_setting_wheel": {
+   "tris": 7008,
+   "bboxMin": [
+    -2.295,
+    -2.295,
+    0.1
+   ],
+   "bboxMax": [
+    2.295,
+    2.295,
+    0.35
+   ],
+   "materials": [
+    "steel_polished"
+   ],
+   "postBore": 0.3,
+   "meshingXY": [
+    8.4,
+    0
+   ]
+  },
+  "setting_wheel": {
+   "tris": 11072,
+   "bboxMin": [
+    -1.695,
+    -1.695,
+    -1.9
+   ],
+   "bboxMax": [
+    1.695,
+    1.695,
+    0.35
+   ],
+   "materials": [
+    "steel_polished"
+   ],
+   "bore": 0.3,
+   "shankR": 0.55,
+   "shankZ": [
+    -1.42,
+    0.1
+   ],
+   "lowerTeethZ": [
+    -1.9,
+    -1.42
+   ],
+   "upperTeethZ": [
+    0.1,
+    0.35
+   ],
+   "tipR": 1.695
+  }
+ }
+}

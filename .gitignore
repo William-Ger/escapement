@@ -3,3 +3,5 @@ dist
 .DS_Store
 *.blend1
 blender/review/tmp
+blender/review/
+review/

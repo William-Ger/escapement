@@ -1,0 +1,26 @@
+{
+ "name": "cannon_pinion",
+ "tris": 4704,
+ "bboxMin": [
+  -1.0425,
+  -1.0425,
+  0.1
+ ],
+ "bboxMax": [
+  1.0425,
+  1.0425,
+  2.1
+ ],
+ "materials": [
+  "steel_polished"
+ ],
+ "meta": {
+  "bore": 0.3,
+  "tubeOuterR": 0.5,
+  "minuteHandSeatR": 0.445,
+  "minuteHandSeatZ": [
+   1.88,
+   2.1
+  ]
+ }
+}

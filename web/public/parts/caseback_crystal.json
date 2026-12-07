@@ -1,0 +1,24 @@
+{
+ "name": "caseback_crystal",
+ "tris": 1280,
+ "bboxMin": [
+  -15.8,
+  -15.8,
+  -5.95
+ ],
+ "bboxMax": [
+  15.8,
+  15.8,
+  -5.25
+ ],
+ "materials": [
+  "sapphire"
+ ],
+ "meta": {
+  "radius": 15.8,
+  "z": [
+   -5.95,
+   -5.25
+  ]
+ }
+}

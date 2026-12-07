@@ -1,0 +1,19 @@
+{
+ "name": "yoke",
+ "tris": 2212,
+ "bboxMin": [
+  13.1131,
+  0.9301,
+  -2.95
+ ],
+ "bboxMax": [
+  15.6448,
+  4.22,
+  -0.12
+ ],
+ "materials": [
+  "steel_brushed",
+  "steel_polished"
+ ],
+ "meta": {}
+}

@@ -1,0 +1,28 @@
+{
+ "name": "click_spring",
+ "tris": 2285,
+ "bboxMin": [
+  -9.8159,
+  5.2363,
+  -4.49
+ ],
+ "bboxMax": [
+  -6.244,
+  8.5579,
+  -3.57
+ ],
+ "materials": [
+  "steel_polished",
+  "blued_steel"
+ ],
+ "meta": {
+  "root": [
+   -9.1959,
+   7.9379
+  ],
+  "z": [
+   -4.27,
+   -4.05
+  ]
+ }
+}

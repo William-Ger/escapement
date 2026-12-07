@@ -1,0 +1,19 @@
+{
+ "name": "setting_lever",
+ "tris": 2524,
+ "bboxMin": [
+  11.29,
+  0.29,
+  -2.95
+ ],
+ "bboxMax": [
+  14.048,
+  3.22,
+  -0.12
+ ],
+ "materials": [
+  "steel_brushed",
+  "steel_polished"
+ ],
+ "meta": {}
+}

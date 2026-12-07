@@ -1,0 +1,13 @@
+{
+ "forkHalfAngleDeg": 8.0,
+ "engageHalfAngleDeg": 30.0,
+ "impulseRadius": 0.9,
+ "escapePhaseDeg": -2.1626,
+ "hairspring": {
+  "colletRadius": 0.42,
+  "outerRadius": 2.95,
+  "z": -3.3,
+  "studAngleDeg": 50.0,
+  "turns": 13
+ }
+}

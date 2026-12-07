@@ -1,0 +1,19 @@
+{
+ "name": "yoke_spring",
+ "tris": 2554,
+ "bboxMin": [
+  9.87,
+  3.0701,
+  -2.9889
+ ],
+ "bboxMax": [
+  13.1923,
+  4.0299,
+  -0.12
+ ],
+ "materials": [
+  "steel_polished",
+  "blued_steel"
+ ],
+ "meta": {}
+}

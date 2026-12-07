@@ -1,0 +1,23 @@
+{
+ "name": "bezel",
+ "tris": 9216,
+ "bboxMin": [
+  -21.0,
+  -21.0,
+  2.2
+ ],
+ "bboxMax": [
+  21.0,
+  21.0,
+  3.33
+ ],
+ "materials": [
+  "case_brushed",
+  "case_polished"
+ ],
+ "meta": {
+  "crystalBoreR": 18.3,
+  "seatZ": 2.77,
+  "top": 3.33
+ }
+}

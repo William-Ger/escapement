@@ -1,0 +1,26 @@
+{
+ "name": "hour_wheel",
+ "tris": 12856,
+ "bboxMin": [
+  -3.0672,
+  -3.0672,
+  0.45
+ ],
+ "bboxMax": [
+  3.0672,
+  3.0672,
+  1.8
+ ],
+ "materials": [
+  "brass"
+ ],
+ "meta": {
+  "bore": 0.56,
+  "tubeOuterR": 0.8,
+  "hourHandSeatR": 0.745,
+  "hourHandSeatZ": [
+   1.45,
+   1.8
+  ]
+ }
+}

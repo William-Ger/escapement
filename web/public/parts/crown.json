@@ -1,0 +1,18 @@
+{
+ "name": "crown",
+ "tris": 38160,
+ "bboxMin": [
+  22.0,
+  -3.2,
+  -5.7931
+ ],
+ "bboxMax": [
+  25.6,
+  3.2,
+  0.5931
+ ],
+ "materials": [
+  "case_polished"
+ ],
+ "meta": {}
+}

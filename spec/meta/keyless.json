@@ -1,0 +1,297 @@
+{
+ "note": "Keyless works. Every part is authored in movement coordinates in the WIND state. SET = apply translate, then rotate angleDeg about the line through pivot parallel to axis (right-handed, movement frame; z rotations are as seen from the dial). Interpolate linearly between wind (0) and set (1). Stem-axis parts (stem, crown, winding_pinion, sliding_pinion) additionally spin about the line y=0, z=-2.6 (axis +X).",
+ "states": [
+  "wind",
+  "set"
+ ],
+ "wind": {
+  "stem": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "crown": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "winding_pinion": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "sliding_pinion": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "setting_lever": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    12.5,
+    2.6,
+    0
+   ],
+   "axis": "z",
+   "angleDeg": 0.0
+  },
+  "yoke": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    14.875,
+    3.6,
+    0
+   ],
+   "axis": "z",
+   "angleDeg": 0.0
+  },
+  "yoke_spring": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    10.35,
+    3.55,
+    0
+   ],
+   "axis": "z",
+   "angleDeg": 0.0
+  }
+ },
+ "set": {
+  "stem": {
+   "translate": [
+    0.8,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "crown": {
+   "translate": [
+    0.8,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "winding_pinion": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "sliding_pinion": {
+   "translate": [
+    -0.8,
+    0,
+    0
+   ],
+   "pivot": [
+    0,
+    0,
+    -2.6
+   ],
+   "axis": "x",
+   "angleDeg": 0.0
+  },
+  "setting_lever": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    12.5,
+    2.6,
+    0
+   ],
+   "axis": "z",
+   "angleDeg": 20.8884
+  },
+  "yoke": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    14.875,
+    3.6,
+    0
+   ],
+   "axis": "z",
+   "angleDeg": -18.0386
+  },
+  "yoke_spring": {
+   "translate": [
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    10.35,
+    3.55,
+    0
+   ],
+   "axis": "z",
+   "angleDeg": 7.708
+  }
+ },
+ "stemAxis": {
+  "point": [
+   0,
+   0,
+   -2.6
+  ],
+  "dir": [
+   1,
+   0,
+   0
+  ]
+ },
+ "spin": {
+  "convention": "spin angle psi about +X (right-handed: +Y turns toward +Z). Crown, stem and sliding pinion share psi. Winding = psi decreasing (crown turned clockwise seen from the crown end).",
+  "windingPinion": {
+   "teeth": 14,
+   "pitchRadius": 1.4000000000000001,
+   "module": 0.2,
+   "phase": "at spin 0 teeth are centred on +Y and -Y; tooth spaces face -Z (toward the crown wheel) and +Z",
+   "crownWheelAngle": "theta_crownWheel = (14/52) * psi_windingPinion  (crown wheel tooth on +X meets the pinion's -Z space at 0/0)",
+   "drive": "turns with the stem only while psi decreases in the wind state (Breguet ratchet); otherwise stays put"
+  },
+  "slidingPinion": {
+   "crownTeeth": 14,
+   "crownPitchRadius": 1.05,
+   "phase": "at spin 0 crown teeth are centred on +Y and -Y; spaces face +Z (toward the setting wheel)",
+   "settingWheelAngle": "set state only: theta_settingWheel = -(14/20) * psi  (setting-wheel tooth on +X meets the +Z space at 0/0)",
+   "breguetTeeth": 12
+  },
+  "breguet": {
+   "teeth": 12,
+   "phase": "at spin 0 sliding- and winding-pinion Breguet teeth interlock; the vertical (driving) walls sit at angles k*30 deg from +Y",
+   "drivesWhen": "psi decreasing"
+  }
+ },
+ "clutch": {
+  "enterSet": "the sliding pinion meets the setting wheel at arbitrary phase: on reaching set, snap the stem spin psi to the nearest value where theta_settingWheel = -(14/20) psi holds for the setting wheel's current angle (the setting wheel is also driven by the motion works)",
+  "enterWind": "on returning to wind, snap psi to the nearest Breguet interlock, psi = k * 30 deg relative to the winding pinion",
+  "backWindSlip": "in wind, turning the crown with psi increasing makes the sliding pinion ride up the Breguet ramps: translate it by -0.25 * frac(rel/30deg) in x (sawtooth, 0.25 mm lift per tooth) and let the yoke follow (rotate about its pivot by -22.55 deg per mm of lift); the winding pinion stays put"
+ },
+ "pivots": {
+  "settingLever": [
+   12.5,
+   2.6
+  ],
+  "yoke": [
+   14.875,
+   3.6
+  ],
+  "yokeSpringScrew": [
+   10.35,
+   3.55
+  ]
+ },
+ "forNeighbours": {
+  "leverEnvelope": "setting lever, yoke and yoke spring lie flat at z -2.75..-2.45 within x 9.87..15.65, y 0.29..4.22 (both states); screw/stud heads to z -2.99; each pivot has a steel seat pillar r 0.40 from the lever down to the plate face (z -1.0) and a foot r 0.21 into the mainplate stud hole to z -0.15",
+  "settingLeverPin": "pin r 0.14 at (12.10, 0.43) wind -> (12.90, 0.43) set, z -2.80..-2.40, in the stem groove (x 11.90..12.30 wind)",
+  "windingPinionSweep": "r 1.59 about the stem axis, x 16.556..18.15: z -4.19..-1.01, |y| <= 1.59 (the plate face at -1.0 clears by 0.01)",
+  "slidingPinionSweep": "r 1.28, x 14.3..16.8 wind / 13.5..16.0 set",
+  "stemSweep": "r 0.5 (pilot r 0.25), x 10.4..23.5 wind / 11.2..24.3 set; thread M0.9x0.2 x 21.3..23.5 screwed into the crown",
+  "crown": "x 22.0..25.6 wind (26.4 set), r 3.2; case-side recess r 1.42 x 0.6 deep for the case tube; pipe r 0.80"
+ },
+ "leverPlaneZ": [
+  -2.75,
+  -2.45
+ ],
+ "studZ": [
+  -2.95,
+  -0.15
+ ],
+ "stemProfile": {
+  "x0": 10.4,
+  "pilot_r": 0.25,
+  "pilot_end": 11.65,
+  "collar_r": 0.5,
+  "g0": 11.9,
+  "g1": 12.3,
+  "groove_r": 0.22,
+  "sq0": 12.62,
+  "sq1": 15.75,
+  "sq_half": 0.33,
+  "round_r": 0.5,
+  "neck0": 21.2,
+  "th0": 21.3,
+  "th1": 23.45,
+  "end": 23.5,
+  "th_major": 0.45,
+  "th_minor": 0.345,
+  "th_pitch": 0.2
+ }
+}

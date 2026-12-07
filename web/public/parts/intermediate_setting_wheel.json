@@ -1,0 +1,24 @@
+{
+ "name": "intermediate_setting_wheel",
+ "tris": 7008,
+ "bboxMin": [
+  -2.295,
+  -2.295,
+  0.1
+ ],
+ "bboxMax": [
+  2.295,
+  2.295,
+  0.35
+ ],
+ "materials": [
+  "steel_polished"
+ ],
+ "meta": {
+  "postBore": 0.3,
+  "meshingXY": [
+   8.4,
+   0
+  ]
+ }
+}

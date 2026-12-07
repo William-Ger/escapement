@@ -1,0 +1,132 @@
+{
+ "note": "Case group interfaces. All static parts in movement coordinates; hands authored at the origin pointing +Y (rotation 0 = 12 o'clock), hour+minute at arbors.center, seconds at arbors.fourth.",
+ "tris": {
+  "dial": 44841,
+  "hand_hour": 3122,
+  "hand_minute": 3122,
+  "hand_seconds": 1214,
+  "case_middle": 12072,
+  "bezel": 9216,
+  "crystal": 10368,
+  "caseback": 14561,
+  "caseback_crystal": 1280,
+  "strap_top": 4334,
+  "strap_bottom": 4334
+ },
+ "hands": {
+  "hand_hour": {
+   "tipR": 10.4,
+   "bladeZ": [
+    1.72,
+    1.87
+   ],
+   "bossTopZ": 1.93,
+   "collarZ": [
+    1.5,
+    1.72
+   ],
+   "holeR": 0.75,
+   "seat": "hour_wheel hourHandSeat r0.745 z1.45-1.8"
+  },
+  "hand_minute": {
+   "tipR": 15.9,
+   "bladeZ": [
+    2.0,
+    2.15
+   ],
+   "collarZ": [
+    1.94,
+    2.0
+   ],
+   "bossTopZ": 2.21,
+   "holeR": 0.45,
+   "seat": "cannon_pinion minuteHandSeat r0.445 z1.88-2.1"
+  },
+  "hand_seconds": {
+   "tipR": 3.6,
+   "tailR": 1.15,
+   "bladeZ": [
+    1.6,
+    1.68
+   ],
+   "bossZ": [
+    1.52,
+    1.69
+   ],
+   "holeR": 0.12
+  },
+  "zConflict": "fourth_wheel topZ 1.75 lies above the hour blade underside (1.72); the hour hand (tip r 10.4) sweeps over the fourth arbor at r 7.5 near 6 o'clock. Trim the fourth arbor to <= 1.70 or lift the hour hand."
+ },
+ "dial": {
+  "r": 17.6,
+  "z": [
+   1.0,
+   1.4
+  ],
+  "holes": {
+   "center": 1.0,
+   "subSeconds": 0.35
+  },
+  "subFloorZ": 1.27,
+  "printTopZ": 1.425,
+  "visibleR": 17.15
+ },
+ "case": {
+  "middleZ": [
+   -5.0,
+   2.2
+  ],
+  "rehaut": {
+   "r0": 17.15,
+   "z0": 1.43,
+   "r1": 17.95,
+   "z1": 2.2
+  },
+  "bezelZ": [
+   2.2,
+   3.33
+  ],
+  "crystal": {
+   "r": 18.25,
+   "innerZ": 2.8,
+   "edgeTopZ": 3.3,
+   "topZ": 3.6
+  },
+  "crownTube": {
+   "boreR": 1.05,
+   "outerR": 1.55,
+   "x": [
+    21.0,
+    21.85
+   ],
+   "z": -2.6
+  },
+  "springBar": {
+   "y": 23.9,
+   "z": -1.7,
+   "holeR": 0.55,
+   "lugInnerX": 11.05
+  },
+  "caseback": {
+   "outerZ": -6.2,
+   "windowR": 15.0,
+   "neckZ": [
+    -5.0,
+    -4.8
+   ],
+   "neckR": [
+    17.3,
+    18.55
+   ]
+  },
+  "casebackCrystal": {
+   "r": 15.8,
+   "z": [
+    -5.95,
+    -5.25
+   ]
+  }
+ },
+ "finishes": "case_middle: brushed flank and lug tops/flanks, polished lower round-over, top chamfer, rehaut cone, rounded lug edges and tips; bezel all polished; caseback polished faces, frosted sunk legend band",
+ "renderOnly": "_case_assembly.py imports neighbour GLBs for context without gear phasing; its stand-ins are never exported"
+}

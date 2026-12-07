@@ -1,0 +1,23 @@
+{
+ "name": "crystal",
+ "tris": 10368,
+ "bboxMin": [
+  -18.25,
+  -18.25,
+  2.8
+ ],
+ "bboxMax": [
+  18.25,
+  18.25,
+  3.6
+ ],
+ "materials": [
+  "sapphire"
+ ],
+ "meta": {
+  "radius": 18.25,
+  "innerZ": 2.8,
+  "top": 3.6,
+  "edgeTop": 3.3
+ }
+}

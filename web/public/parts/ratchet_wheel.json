@@ -1,0 +1,31 @@
+{
+ "name": "ratchet_wheel",
+ "tris": 27710,
+ "bboxMin": [
+  -8.2198,
+  -8.2198,
+  -4.44
+ ],
+ "bboxMax": [
+  8.2198,
+  8.2198,
+  -4.0
+ ],
+ "materials": [
+  "steel_polished",
+  "blued_steel"
+ ],
+ "meta": {
+  "teeth": "wolf; steep flank on -theta side of each tooth (click blocks - rotation)",
+  "faceZ": -4.35,
+  "fieldZ": -4.27,
+  "ringZ": -4.33,
+  "recessFloorZ": -4.16,
+  "screwTopZ": -4.44,
+  "squareHoleHalf": 0.63,
+  "underReliefR": [
+   1.9,
+   6.6
+  ]
+ }
+}

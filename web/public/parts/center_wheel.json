@@ -1,0 +1,29 @@
+{
+ "name": "center_wheel",
+ "tris": 20000,
+ "bboxMin": [
+  -5.661,
+  -5.661,
+  -3.45
+ ],
+ "bboxMax": [
+  5.661,
+  5.661,
+  0.95
+ ],
+ "materials": [
+  "brass",
+  "steel_polished"
+ ],
+ "meta": {
+  "pivotR": 0.1,
+  "pivotTip": -3.45,
+  "plateJournalR": 0.38,
+  "plateJournalZ": [
+   -1.03,
+   0.02
+  ],
+  "cannonSeatR": 0.29,
+  "topZ": 0.95
+ }
+}

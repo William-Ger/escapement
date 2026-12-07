@@ -1,0 +1,35 @@
+{
+ "name": "case_middle",
+ "tris": 12072,
+ "bboxMin": [
+  -21.5,
+  -26.6614,
+  -5.0
+ ],
+ "bboxMax": [
+  21.85,
+  26.6614,
+  2.2
+ ],
+ "materials": [
+  "case_brushed",
+  "case_polished"
+ ],
+ "meta": {
+  "springBarY": 23.9,
+  "springBarZ": -1.7,
+  "springBarHoleR": 0.55,
+  "lugInnerX": 11.05,
+  "crownTubeBoreR": 1.05,
+  "crownTubeX": [
+   21.0,
+   21.85
+  ],
+  "rehaut": {
+   "r0": 17.15,
+   "z0": 1.43,
+   "r1": 17.95,
+   "z1": 2.2
+  }
+ }
+}

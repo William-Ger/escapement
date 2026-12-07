@@ -1,0 +1,24 @@
+{
+ "name": "escape_wheel",
+ "tris": 35296,
+ "bboxMin": [
+  -2.3645,
+  -2.3759,
+  -3.45
+ ],
+ "bboxMax": [
+  2.3983,
+  2.3945,
+  -0.9
+ ],
+ "materials": [
+  "steel_polished"
+ ],
+ "meta": {
+  "toeAngleDeg": 2.1299999999999986,
+  "clubSpanDeg": 4.259999999999997,
+  "toeRadius": 2.285,
+  "heelRadius": 2.4,
+  "note": "tooth 0 centred on +X; toe at +toeAngleDeg; escapePhaseDeg in spec/meta/escapement.json"
+ }
+}

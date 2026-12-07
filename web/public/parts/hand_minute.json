@@ -1,0 +1,22 @@
+{
+ "name": "hand_minute",
+ "tris": 3122,
+ "bboxMin": [
+  -1.05,
+  -1.05,
+  1.94
+ ],
+ "bboxMax": [
+  1.05,
+  15.9,
+  2.2077
+ ],
+ "materials": [
+  "blued_steel"
+ ],
+ "meta": {
+  "tip": 15.9,
+  "bladeZ": 2.0,
+  "hole": 0.45
+ }
+}
