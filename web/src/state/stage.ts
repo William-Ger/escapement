@@ -21,6 +21,9 @@ export interface CameraPose {
   /** mm from target to eye */
   dist: number
   fov: number
+  /** where the look-at point lands on screen, as a fraction of the viewport from the centre:
+   *  [0.2, 0] puts the watch right of centre to leave room for copy on the left */
+  shift: [number, number]
 }
 
 export interface Pose {
@@ -55,7 +58,7 @@ export interface Pose {
 const all = (v: number) => Object.fromEntries(GROUPS.map((g) => [g, v])) as Record<GroupId, number>
 
 export const defaultPose = (): Pose => ({
-  cam: { target: [0, 0, 0], az: 0, el: 58, dist: 150, fov: 28 },
+  cam: { target: [0, 0, 0], az: 0, el: 58, dist: 150, fov: 28, shift: [0, 0] },
   flip: 0, spin: 0,
   explode: all(0), opacity: all(1),
   focus: [], dim: 0, timeScale: 1, crownOut: 0, crownTurn: 0, wound: -1, dof: 0, labels: [],
@@ -75,6 +78,7 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
       target: [0, 1, 2].map((i) => lerp(a.cam.target[i], b.cam.target[i], t)) as [number, number, number],
       az: lerpAngle(a.cam.az, b.cam.az, t), el: lerp(a.cam.el, b.cam.el, t),
       dist: Math.exp(lerp(Math.log(a.cam.dist), Math.log(b.cam.dist), t)), fov: lerp(a.cam.fov, b.cam.fov, t),
+      shift: [lerp(a.cam.shift[0], b.cam.shift[0], t), lerp(a.cam.shift[1], b.cam.shift[1], t)],
     },
     flip: lerp(a.flip, b.flip, t), spin: lerpAngle(a.spin, b.spin, t),
     explode: rec(a.explode, b.explode), opacity: rec(a.opacity, b.opacity),
