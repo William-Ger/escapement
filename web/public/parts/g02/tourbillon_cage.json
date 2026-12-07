@@ -1,0 +1,85 @@
+{
+ "name": "tourbillon_cage",
+ "tris": 39974,
+ "bboxMin": [
+  -4.776,
+  -4.776,
+  -3.62
+ ],
+ "bboxMax": [
+  4.776,
+  4.776,
+  -0.92
+ ],
+ "materials": [
+  "steel_polished",
+  "steel_brushed",
+  "gold"
+ ],
+ "meta": {
+  "calibre": "G-02",
+  "frame": "cage",
+  "origin": "cage axis",
+  "cageWheel": {
+   "teeth": 84,
+   "m": 0.1103,
+   "z": [
+    -1.5,
+    -1.36
+   ],
+   "phaseDeg": 0.0,
+   "toothThicknessM": 1.38
+  },
+  "pillars": {
+   "r": 4.12,
+   "anglesDeg": [
+    90.0,
+    210.0,
+    330.0
+   ]
+  },
+  "upperBarZ": [
+   -3.3,
+   -3.05
+  ],
+  "escapeCockZ": [
+   -2.12,
+   -1.96
+  ],
+  "palletCockZ": [
+   -2.08,
+   -1.9
+  ],
+  "studXY": [
+   1.6195,
+   -0.935
+  ],
+  "studAngleDeg": 330.0,
+  "bankingPins": [
+   [
+    -0.8796,
+    0.8061
+   ],
+   [
+    -1.1375,
+    0.3599
+   ]
+  ],
+  "pivots": {
+   "lower": {
+    "r": 0.095,
+    "tip": -0.92,
+    "shoulder": -1.15,
+    "body_r": 0.2,
+    "boss_r": 0.32
+   },
+   "upper": {
+    "r": 0.1,
+    "tip": -3.62,
+    "shoulder": -3.44,
+    "body_r": 0.22
+   }
+  },
+  "plateSlot": "steel_polished"
+ }
+}

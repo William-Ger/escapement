@@ -1,0 +1,84 @@
+{
+ "name": "jewels_cage",
+ "tris": 3904,
+ "bboxMin": [
+  -3.5695,
+  -0.28,
+  -3.222
+ ],
+ "bboxMax": [
+  0.28,
+  2.1732,
+  -1.362
+ ],
+ "materials": [
+  "ruby"
+ ],
+ "meta": {
+  "calibre": "G-02",
+  "frame": "cage",
+  "count": 6,
+  "jewels": {
+   "balanceLower": {
+    "xy": [
+     0,
+     0
+    ],
+    "z": [
+     -1.5,
+     -1.4
+    ]
+   },
+   "balanceUpper": {
+    "xy": [
+     0,
+     0
+    ],
+    "z": [
+     -3.17,
+     -3.05
+    ]
+   },
+   "escapeLower": {
+    "xy": [
+     -3.3095,
+     1.9132
+    ],
+    "z": [
+     -1.5,
+     -1.38
+    ]
+   },
+   "escapeUpper": {
+    "xy": [
+     -3.3095,
+     1.9132
+    ],
+    "z": [
+     -2.08,
+     -1.96
+    ]
+   },
+   "palletLower": {
+    "xy": [
+     -1.87,
+     1.081
+    ],
+    "z": [
+     -1.5,
+     -1.4
+    ]
+   },
+   "palletUpper": {
+    "xy": [
+     -1.87,
+     1.081
+    ]
+   }
+  },
+  "caps": [
+   "balanceLower",
+   "balanceUpper"
+  ]
+ }
+}

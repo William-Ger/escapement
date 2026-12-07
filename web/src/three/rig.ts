@@ -254,7 +254,10 @@ export class Rig {
       m2t(ox + rx, oy + ry, oz, n.root.position)
       n.root.rotation.set(0, rot, 0)
 
-      // sim angle
+      // G-02: carried round the cage axis
+      if (n.carrier) n.carrier.rotation.set(0, sim.cage, 0)
+
+      // sim angle (for carried parts: about their own arbor, in the cage frame)
       const ang = sim.angle[d.id]
       if (ang !== undefined && d.motion.type !== 'procedural' && d.motion.type !== 'static') {
         if (d.motion.type === 'stem') n.pivot.rotation.set(-ang, 0, 0)
@@ -276,7 +279,7 @@ export class Rig {
         const b = n.box
         for (let k = 0; k < 8; k++) {
           this.corner.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z)
-          this.corner.applyMatrix4(n.root.matrixWorld)
+          this.corner.applyMatrix4(n.space.matrixWorld)
           if (this.corner.y < minY) minY = this.corner.y
         }
       }
@@ -289,13 +292,16 @@ export class Rig {
     res.mainspring.update(sim.wound, sim.arbor, sim.barrel)
   }
 
-  /** world-space centre of a part (for labels and explore focus) */
-  partCenter(id: string, out: THREE.Vector3): THREE.Vector3 | null {
+  /** world-space centre of a part (for labels and explore focus). Measured in the part's `space`
+   *  (its root, or for G-02 cage parts the carrier), so carried parts are followed as they turn. */
+  partCenter(id: string, out: THREE.Vector3, pin?: [number, number, number]): THREE.Vector3 | null {
     const n = this.res?.byId.get(id)
     if (!n) return null
-    // a story callout may pin its leader to a detail of the part
-    const at = this.labels.find((l) => l.part === id && l.at)?.at
-    if (at) return n.root.localToWorld(m2t(at[0], at[1], at[2], out))
+    // a story callout may pin its leader to a detail of the part: movement mm in the part's own
+    // frame (it follows the explode); for cage parts, cage-frame mm (origin on the cage axis), so
+    // the leader also follows the cage round
+    const at = pin ?? this.labels.find((l) => l.part === id && l.at)?.at
+    if (at) return n.space.localToWorld(m2t(at[0], at[1], at[2], out))
     n.box.getCenter(out)
     // rotating parts: anchor on the axis rather than a wobbling bbox centre
     if (n.def.motion.type === 'arbor' || n.def.motion.type === 'hand' || n.def.motion.type === 'procedural') {
@@ -307,7 +313,7 @@ export class Rig {
         out.add(blade)
       }
     }
-    return n.root.localToWorld(out)
+    return n.space.localToWorld(out)
   }
 
 }

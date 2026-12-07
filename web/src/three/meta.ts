@@ -1,9 +1,11 @@
 /**
  * Runtime metadata published by the part builders (spec/meta/*.json), fetched at load so that
  * late-arriving files just work. The Vite plugin in scripts/metaPlugin.ts serves /meta/index.json
- * (which files exist) and /meta/<name>.json; nothing is requested unless it is listed.
+ * (which files exist) and /meta/<name>.json (G-02: /meta/g02/<name>.json); nothing is requested
+ * unless it is listed.
  */
-import movementJson from '@spec/movement.json'
+import { CALIBRE } from '@/calibre'
+import type { Frame } from '@/data/registry'
 
 export type XY = [number, number]
 
@@ -14,9 +16,34 @@ export interface Movement {
   balanceAmplitudeDeg: number
   beatsPerHour: number
   stem: { crownPull: number }
+  /** G-02 only (spec/movement.g02.json) */
+  cage?: { scale: number; escapeXY: XY; palletXY: XY; balanceXY?: XY; envelopeRadius?: number; zLevels: Record<string, number | [number, number]> }
+  keepOut?: Record<string, { center?: XY }>
 }
 
-export const MOVEMENT = movementJson as unknown as Movement
+/** The movement spec of the calibre on this page. */
+export const MOVEMENT = CALIBRE.movement as Movement
+
+/**
+ * G-02 tourbillon geometry, from spec/meta/g02/cage.json (or the fallback computed from
+ * spec/movement.g02.json). In-cage XY are in the cage frame: origin on the cage axis, axes parallel
+ * to the movement frame at cage angle 0. The escapement constants (fork, engagement, impulse
+ * radius, escape phase, hairspring) live in `Meta.escapement`, as for G-01.
+ */
+export interface CageMeta {
+  cageXY: XY
+  scale: number
+  escapeXY: XY
+  palletXY: XY
+  /** clocking of the fixed wheel's teeth (a tooth on this angle, movement frame) */
+  fixedWheelPhaseDeg: number
+  /** clocking of the cage wheel's teeth in the cage frame (a tooth on this angle at θc = 0) */
+  cageWheelPhaseDeg: number
+  /** per-part frame overrides */
+  parts: Record<string, { frame: Frame; arbor: string | null }>
+  /** true once spec/meta/g02/cage.json has been read */
+  published: boolean
+}
 
 export interface EscapementMeta {
   forkHalfAngleDeg: number
@@ -53,10 +80,91 @@ export interface Meta {
   click: ClickMeta
   /** arbor overrides published in meta (e.g. gears.json moving an arbor) */
   arbors: Record<string, XY>
+  /** G-02 only: the tourbillon cage */
+  cage: CageMeta | null
   sources: string[]
 }
 
-export const defaultMeta = (): Meta => ({
+/** G-01's published spec/meta/escapement.json: the G-02 fallback scales these (angles unchanged). */
+const G01_ESCAPEMENT: EscapementMeta = {
+  forkHalfAngleDeg: 8, engageHalfAngleDeg: 30, impulseRadius: 0.9, escapePhaseDeg: -2.1626,
+  hairspring: { colletRadius: 0.42, outerRadius: 2.95, z: -3.3, studAngleDeg: 50, turns: 13 },
+}
+
+/**
+ * The G-02 fallback, from spec/movement.g02.json and G-01's escapement meta: the G-01 escapement
+ * scaled by `cage.scale` about the balance arbor. The fixed wheel is clocked so θc = 0 at t = 0.
+ */
+export function cageFallback(mv: Movement, g01: EscapementMeta): { cage: CageMeta; escapement: EscapementMeta } {
+  const c = mv.cage!
+  const k = c.scale
+  const cageXY = (mv.arbors.cage?.xy ?? mv.keepOut?.cageSwing?.center ?? mv.arbors.balance.xy) as XY
+  const zf = mv.gears.fixedWheel?.z ?? 70, zp = mv.gears.escapePinion?.z ?? 7
+  const al = Math.atan2(c.escapeXY[1], c.escapeXY[0])
+  const phi = al + (al + Math.PI + Math.PI / zp - g01.escapePhaseDeg * Math.PI / 180) * zp / zf
+  const hz = c.zLevels.hairspring
+  return {
+    cage: {
+      cageXY: [cageXY[0], cageXY[1]], scale: k, escapeXY: [c.escapeXY[0], c.escapeXY[1]], palletXY: [c.palletXY[0], c.palletXY[1]],
+      fixedWheelPhaseDeg: phi * 180 / Math.PI, cageWheelPhaseDeg: 0, parts: {}, published: false,
+    },
+    escapement: {
+      forkHalfAngleDeg: g01.forkHalfAngleDeg, engageHalfAngleDeg: g01.engageHalfAngleDeg,
+      impulseRadius: +(g01.impulseRadius * k).toFixed(4), escapePhaseDeg: g01.escapePhaseDeg,
+      hairspring: {
+        colletRadius: +(g01.hairspring.colletRadius * k).toFixed(4), outerRadius: +(g01.hairspring.outerRadius * k).toFixed(4),
+        z: typeof hz === 'number' ? hz : (hz[0] + hz[1]) / 2, studAngleDeg: g01.hairspring.studAngleDeg, turns: g01.hairspring.turns,
+      },
+    },
+  }
+}
+
+const FRAMES = new Set<Frame>(['movement', 'cage', 'cage-arbor'])
+
+/** spec/meta/g02/cage.json over the fallback (see the contract in spec/G02.md / the task brief). */
+function parseCage(j: Record<string, unknown>, cage: CageMeta, esc: EscapementMeta) {
+  if (isXY(j.cageXY)) cage.cageXY = [j.cageXY[0], j.cageXY[1]]
+  cage.scale = num(j.scale, cage.scale)
+  if (isXY(j.escapeXY)) cage.escapeXY = [j.escapeXY[0], j.escapeXY[1]]
+  if (isXY(j.palletXY)) cage.palletXY = [j.palletXY[0], j.palletXY[1]]
+  cage.fixedWheelPhaseDeg = num(j.fixedWheelPhaseDeg, cage.fixedWheelPhaseDeg)
+  cage.cageWheelPhaseDeg = num(j.cageWheelPhaseDeg, cage.cageWheelPhaseDeg)
+  esc.escapePhaseDeg = num(j.escapePhaseDeg, esc.escapePhaseDeg)
+  esc.forkHalfAngleDeg = num(j.forkHalfAngleDeg, esc.forkHalfAngleDeg)
+  esc.engageHalfAngleDeg = num(j.engageHalfAngleDeg, esc.engageHalfAngleDeg)
+  esc.impulseRadius = num(j.impulseRadius, esc.impulseRadius)
+  const h = (j.hairspring ?? {}) as Record<string, unknown>
+  esc.hairspring = {
+    colletRadius: num(h.colletRadius, esc.hairspring.colletRadius),
+    outerRadius: num(h.outerRadius, esc.hairspring.outerRadius),
+    z: num(h.z, esc.hairspring.z),
+    studAngleDeg: num(h.studAngleDeg, esc.hairspring.studAngleDeg),
+    turns: num(h.turns, esc.hairspring.turns),
+  }
+  const parts = (j.parts ?? {}) as Record<string, unknown>
+  for (const [id, v] of Object.entries(parts)) {
+    const o = (v ?? {}) as Record<string, unknown>
+    if (typeof o.frame === 'string' && FRAMES.has(o.frame as Frame))
+      cage.parts[id] = { frame: o.frame as Frame, arbor: typeof o.arbor === 'string' ? o.arbor : null }
+  }
+  cage.published = true
+}
+
+export const defaultMeta = (): Meta => {
+  const m = defaultMetaG01()
+  if (MOVEMENT.cage) applyCageFallback(m, G01_ESCAPEMENT)
+  return m
+}
+
+/** G-02: the escapement becomes the scaled in-cage one, and the cage axis becomes an arbor. */
+function applyCageFallback(m: Meta, g01: EscapementMeta) {
+  const f = cageFallback(MOVEMENT, g01)
+  m.cage = f.cage
+  m.escapement = f.escapement
+  m.arbors.cage = f.cage.cageXY
+}
+
+const defaultMetaG01 = (): Meta => ({
   escapement: {
     forkHalfAngleDeg: 8,
     engageHalfAngleDeg: 25,
@@ -76,6 +184,7 @@ export const defaultMeta = (): Meta => ({
   },
   click: { pivot: null, liftDeg: 4 },
   arbors: {},
+  cage: null,
   sources: [],
 })
 
@@ -212,6 +321,31 @@ export function loadMeta(): Promise<Meta> {
       }
     }
     if (gears) meta.sources.push('gears.json')
+    if (MOVEMENT.cage) {
+      // G-02: G-01's published escapement, scaled into the cage, then the cage meta over it
+      applyCageFallback(meta, esc ? { ...meta.escapement } : G01_ESCAPEMENT)
+      const cage = await get('g02/cage.json')
+      if (cage) {
+        parseCage(cage, meta.cage!, meta.escapement)
+        meta.arbors.cage = meta.cage!.cageXY
+        meta.sources.push('g02/cage.json')
+      } else {
+        // no cage.json yet: take the stud and cage-wheel clocking from the cage part's own sidecar
+        try {
+          const idx = await fetch('/parts/index.json', { cache: 'no-store' })
+          const files: string[] = idx.ok ? ((await idx.json()).files ?? []) : []
+          if (files.includes('g02/tourbillon_cage')) {
+            const r = await fetch('/parts/g02/tourbillon_cage.json', { cache: 'no-store' })
+            const m = (r.ok ? ((await r.json()).meta ?? {}) : {}) as Record<string, unknown>
+            const h = meta.escapement.hairspring
+            h.studAngleDeg = num(m.studAngleDeg, h.studAngleDeg)
+            const cw = (m.cageWheel ?? {}) as Record<string, unknown>
+            meta.cage!.cageWheelPhaseDeg = num(cw.phaseDeg, meta.cage!.cageWheelPhaseDeg)
+            meta.sources.push('parts/g02/tourbillon_cage.json')
+          }
+        } catch { /* keep the fallback */ }
+      }
+    }
     return meta
   })()
   return metaPromise

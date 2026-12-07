@@ -1,0 +1,22 @@
+{
+ "name": "barrel_bridge",
+ "tris": 17414,
+ "bboxMin": [
+  -17.75,
+  -5.5434,
+  -4.022
+ ],
+ "bboxMax": [
+  17.4435,
+  17.75,
+  -1.0
+ ],
+ "materials": [
+  "rhodium",
+  "steel_polished",
+  "gold"
+ ],
+ "meta": {
+  "note": "static, movement coordinates"
+ }
+}

@@ -85,9 +85,13 @@ line2 = text_mesh(os.environ.get("CASE_LINE2", "MÉCANIQUE"), SMALL_FONT, 0.52, 
 place(line2, 0, BR_Y - 1.32)
 parts.append(line2)
 # tiny lower legend between the sub-dial and the 6 o'clock track
-low = text_mesh("17 JEWELS", SMALL_FONT, 0.40, z1, spacing=1.8, res=3, name="low")
+low = text_mesh("%d JEWELS" % SPEC.get("jewels", 17), SMALL_FONT, 0.40, z1, spacing=1.8, res=3, name="low")
 place(low, 0, -(TR_I - 1.25))
 parts.append(low)
+if SPEC.get("cage"):   # G-02: small TOURBILLON line under the signature
+    tb = text_mesh("TOURBILLON", SMALL_FONT, 0.40, z1, spacing=1.9, res=3, name="tourbillon")
+    place(tb, 0, BR_Y - 2.28)
+    parts.append(tb)
 
 # ---------------------------------------------------------------- sub-seconds track
 zf = fl

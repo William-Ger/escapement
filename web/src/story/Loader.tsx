@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { telemetry } from '@/state/stage'
 import { useShell } from './shell'
+import { CALIBRE } from '@/calibre'
 
 const TICKS = 60
 const R = 64
@@ -74,7 +75,7 @@ export function Loader() {
                 <span className="font-mono text-2xl tracking-tight text-ivory tabular"><span ref={pct}>00</span><span className="text-ivory-faint">%</span></span>
               </div>
             </div>
-            <p className="smallcaps mt-8 text-ivory-faint">Assembling Calibre G-01</p>
+            <p className="smallcaps mt-8 text-ivory-faint">Assembling {CALIBRE.name}</p>
           </div>
         </motion.div>
       )}

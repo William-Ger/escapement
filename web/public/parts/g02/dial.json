@@ -1,0 +1,24 @@
+{
+ "name": "dial",
+ "tris": 47522,
+ "bboxMin": [
+  -17.6,
+  -17.6,
+  1.0
+ ],
+ "bboxMax": [
+  17.6,
+  17.6,
+  1.425
+ ],
+ "materials": [
+  "dial",
+  "dial_print"
+ ],
+ "meta": {
+  "numeralFont": "Bodoni 72.ttc",
+  "brandFont": "Didot.ttc",
+  "subFloorZ": 1.27,
+  "printHeight": 0.025
+ }
+}

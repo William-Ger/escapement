@@ -13,7 +13,7 @@ import { cn } from '@/ui/lib/utils'
 const GROUP_LABEL: Record<GroupId, string> = {
   case: 'Case', crystal: 'Crystal', caseback: 'Caseback', dial: 'Dial', hands: 'Hands', motion: 'Motion works',
   keyless: 'Keyless works', plate: 'Mainplate', power: 'Barrel', train: 'Going train', escapement: 'Escapement',
-  balance: 'Balance', bridges: 'Bridges',
+  balance: 'Balance', bridges: 'Bridges', tourbillon: 'Tourbillon',
 }
 
 const toolBtn =

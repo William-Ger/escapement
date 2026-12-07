@@ -29,6 +29,8 @@ for h in S.KEYLESS_STUD_HOLES:
     bs.append(S.loop(S.circ(h, 0.22, 32), lo=(0.03, 0.03), lo_mat=1, hole=True))
 for h in S.BANKING_PIN_HOLES:
     bs.append(S.loop(S.circ(h, S.BANKING_PIN_HOLE_R, 20), lo=(0.02, 0.02), lo_mat=1, hole=True))
+for h in S.TB_FEET:                   # G-02: tapped holes for the tourbillon-bridge screws (under the feet)
+    bs.append(S.loop(S.circ(h, 0.30, 32), lo=(0.03, 0.03), lo_mat=1, hole=True))
 skin_b = S.prism("skin_b", bs, *Z_BS)
 
 # ---- core: every through-hole; jewel sinks open towards the dial
@@ -44,6 +46,8 @@ for h in S.KEYLESS_STUD_HOLES:
     core.append(S.loop(S.circ(h, 0.22, 32), hole=True))
 for h in S.BANKING_PIN_HOLES:
     core.append(S.loop(S.circ(h, S.BANKING_PIN_HOLE_R, 20), hole=True))
+for h in S.TB_FEET:
+    core.append(S.loop(S.circ(h, 0.30, 32), hole=True))
 core_ob = S.prism("core", core, *Z_CORE)
 
 # ---- dial-side skin: motion-works recess, sinks outside it, barrel bearing, dial feet holes
@@ -89,8 +93,13 @@ posts = [S.lathe_at("minute_post", [(0, -0.1), (S.MINUTE_POST_R, -0.1), (S.MINUT
          S.lathe_at("iset_post", [(0, -0.1), (S.ISET_POST_R, -0.1), (S.ISET_POST_R, 0.40), (S.ISET_POST_R - 0.05, 0.45), (0, 0.45)], S.ISET_XY, seg=40, slot="steel_polished")]
 
 objs = [skin_b, core_ob, skin_d, rim, back, head] + cheeks + posts
+if S.G02:   # fixed-wheel pedestal: raised ring round the cage jewel, the fixed wheel is screwed onto it
+    pd = S.PEDESTAL
+    objs.append(S.prism("pedestal", [S.loop(S.circ(pd["c"], pd["r_out"], 160), lo=(0.03, 0.03), lo_mat=1),
+                                     S.loop(S.circ(pd["c"], pd["r_in"], 64), lo=(0.03, 0.03), lo_mat=1, wall_mat=1, hole=True)],
+                        pd["z"][0], pd["z"][1] + 0.02))
 S.report_tris(objs)
-export_part(NAME, objs, meta={"note": "static, movement coordinates",
+export_part(NAME, objs, meta={"note": "static, movement coordinates", **({"pedestal": S.PEDESTAL, "tourbillonBridgeFeetHoles": [list(f) for f in S.TB_FEET]} if S.G02 else {}),
                               "plateJewels": {j[0]: {"xy": list(j[1]), "r": j[2], "hole": j[3], "z": [-1.0, -1.0 + T]} for j in S.PLATE_JEWELS}})
 review(NAME, views=("bottom", "top", "three_quarter_back"), size=1000, samples=36)
 S.closeup(NAME + "_close_stem", (13.5, 0.0, -2.0), 5.0, [(0.8, -0.7, -0.8)], size=800, samples=40)

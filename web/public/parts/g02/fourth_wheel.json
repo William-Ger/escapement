@@ -1,0 +1,38 @@
+{
+ "name": "fourth_wheel",
+ "tris": 22820,
+ "bboxMin": [
+  -4.776,
+  -4.776,
+  -3.45
+ ],
+ "bboxMax": [
+  4.776,
+  4.776,
+  1.69
+ ],
+ "materials": [
+  "brass",
+  "steel_polished"
+ ],
+ "meta": {
+  "calibre": "G-02",
+  "wheelTeeth": 84,
+  "m": 0.1103,
+  "wheelZ": [
+   -1.5,
+   -1.36
+  ],
+  "toothThicknessM": 1.38,
+  "pivotR": 0.075,
+  "pivotTip": -3.45,
+  "plateJournalR": 0.1,
+  "plateJournalZ": [
+   -1.08,
+   0.06
+  ],
+  "handSeatR": 0.12,
+  "topZ": 1.69,
+  "specTopZ": 1.75
+ }
+}

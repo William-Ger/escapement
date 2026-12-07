@@ -10,8 +10,9 @@ import { sample, poseFor } from './timeline'
 import { adaptPose, readingLine } from './adapt'
 import { scrollToY, lockScroll } from './lenis'
 import { explorePose } from '@/ui/explore/store'
+import { CALIBRE } from '@/calibre'
 
-const TOURED_KEY = 'escapement:toured'
+const TOURED_KEY = CALIBRE.touredKey
 
 interface Shell {
   ready: boolean

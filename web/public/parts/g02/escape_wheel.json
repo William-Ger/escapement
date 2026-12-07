@@ -1,0 +1,45 @@
+{
+ "name": "escape_wheel",
+ "tris": 34648,
+ "bboxMin": [
+  -1.4187,
+  -1.4255,
+  -2.05
+ ],
+ "bboxMax": [
+  1.439,
+  1.4367,
+  -1.075
+ ],
+ "materials": [
+  "steel_polished"
+ ],
+ "meta": {
+  "toeAngleDeg": 2.1299999999999986,
+  "clubSpanDeg": 4.259999999999997,
+  "toeRadius": 1.371,
+  "heelRadius": 1.44,
+  "note": "cage frame arbor at cage.escapeXY; tooth 0 centred on +X; toe at +toeAngleDeg; pinion leaf 0 on +X",
+  "calibre": "G-02",
+  "scale": 0.6,
+  "wheelZ": [
+   -1.798,
+   -1.702
+  ],
+  "pinionZ": [
+   -1.3,
+   -1.08
+  ],
+  "upperPivot": {
+   "r": 0.035,
+   "tipZ": -2.05
+  },
+  "lowerJournal": {
+   "r": 0.045,
+   "z": [
+    -1.525,
+    -1.345
+   ]
+  }
+ }
+}

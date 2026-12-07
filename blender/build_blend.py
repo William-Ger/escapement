@@ -2,6 +2,7 @@
 
     blender/run.sh blender/build_blend.py            build + save + review renders
     blender/run.sh blender/build_blend.py -- --norender
+    blender/run.sh blender/build_blend.py -- --g02   Calibre G-02 (tourbillon) -> blender/tourbillon.blend
 
 Inputs
     web/public/parts/<part>.glb   one mesh per part (built by blender/parts/<part>.py)
@@ -26,12 +27,13 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PARTS_DIR = os.path.join(ROOT, "web", "public", "parts")
-OUT = os.path.join(HERE, "escapement.blend")
+CAL = "g02" if "--g02" in sys.argv else "g01"
+OUT = os.path.join(HERE, "escapement.blend" if CAL == "g01" else "tourbillon.blend")
 REVIEW = os.path.join(HERE, "review")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 STEM_Z = -2.6
 
-ASM = json.load(open(os.path.join(HERE, "assembly.json")))
+ASM = json.load(open(os.path.join(HERE, "assembly.json" if CAL == "g01" else "assembly.g02.json")))
 # three.js (x, y, z) -> Blender (x, -z, y)
 C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 CI = C.inverted()
@@ -40,7 +42,7 @@ GROUP_NAMES = {
     "case": "Case and strap", "crystal": "Crystal and bezel", "caseback": "Caseback", "dial": "Dial",
     "hands": "Hands", "motion": "Motion works", "keyless": "Keyless works", "plate": "Mainplate",
     "power": "Power (barrel and winding)", "train": "Going train", "escapement": "Escapement",
-    "balance": "Balance", "bridges": "Bridges",
+    "balance": "Balance", "bridges": "Bridges", "tourbillon": "Tourbillon",
 }
 GROUP_ORDER = list(GROUP_NAMES)
 
@@ -77,7 +79,8 @@ def finish_for(part, slot):
     if slot == "dial": return "dial"
     if slot == "leather": return "leather"
     if slot in ("ruby", "blued_steel", "sapphire", "dial_print"): return None
-    if part in ("barrel_bridge", "train_bridge", "balance_cock") and slot == "rhodium": return "geneva"
+    if part in ("barrel_bridge", "train_bridge", "balance_cock", "tourbillon_bridge") and slot == "rhodium": return "geneva"
+    if part == "fixed_wheel" and slot == "brass": return "circular"
     if part in ("mainplate", "pallet_bridge") and slot == "rhodium": return "perlage"
     if part in ("barrel", "barrel_lid", "ratchet_wheel"): return "snailing"
     if part == "crown_wheel": return "sunburst"
@@ -367,7 +370,7 @@ for p in ASM["parts"]:
     place(ob, p)
     gcoll[p["group"]].objects.link(ob)
     ob.asset_mark()
-    ob.asset_data.description = f'{p["label"]} — Calibre G-01, {GROUP_NAMES[p["group"]].lower()}. 1 unit = 1 mm.'
+    ob.asset_data.description = f'{p["label"]} — Calibre {"G-01" if CAL == "g01" else "G-02"}, {GROUP_NAMES[p["group"]].lower()}. 1 unit = 1 mm.'
     ob.asset_data.author = "Escapement (escapement.willgerstung.com)"
     objs[p["id"]] = (ob, p)
 # imported slot materials that were replaced
@@ -506,7 +509,7 @@ if "--norender" not in ARGS:
                 c.hide_render = c.name in hide
         scene.cycles.samples = samples
         scene.render.resolution_percentage = scale
-        scene.render.filepath = os.path.join(REVIEW, f"blend_{name}.png")
+        scene.render.filepath = os.path.join(REVIEW, f"blend_{name}.png" if CAL == "g01" else f"blend_g02_{name}.png")
         bpy.ops.render.render(scene=scene.name, write_still=True)
         print("[render]", scene.render.filepath)
 
@@ -517,6 +520,17 @@ if "--norender" not in ARGS:
         "exploded": lambda: render(exp, "exploded"),
         "components": lambda: render(cmp_, "components", scale=100, samples=48),
     }
+    if CAL == "g02":
+        cam_cage = camera("Camera.Cage", st, (9.2 + 14, -8.6 - 30, -34), (9.2, -8.6, -2.4), lens=85)
+        cam_cage.rotation_euler.rotate_axis("Z", math.pi)
+
+        def cage_shot():
+            hidden = [objs[k][0] for k in ("caseback", "caseback_crystal")]
+            for o in hidden: o.hide_render = True
+            render(asm, "cage", cam_cage, hide=("Studio",), samples=96, scale=75)
+            for o in hidden: o.hide_render = False
+            asm.camera = cam_dial
+        jobs["cage"] = cage_shot
     for k, f in jobs.items():
         if not only or k in only:
             f()

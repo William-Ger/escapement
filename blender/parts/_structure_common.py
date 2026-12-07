@@ -10,9 +10,13 @@ import json, math, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SPEC_ = json.load(open(os.path.join(ROOT, "spec", "movement.json")))
+CALIBRE = os.environ.get("CALIBRE", "g01").strip().lower() or "g01"
+G02 = CALIBRE == "g02"          # tourbillon variant: layout overrides at the end of the layout half
+SPEC_ = json.load(open(os.path.join(ROOT, "spec", "movement.g02.json" if G02 else "movement.json")))
 ARB = {k: tuple(v["xy"]) for k, v in SPEC_["arbors"].items() if "xy" in v}
 KO = SPEC_["keepOut"]
+if G02:
+    ARB["cage"] = tuple(KO["cageSwing"]["center"])      # g02 spec names arbor "cage" but does not list it
 ZL = SPEC_["zLevels"]
 
 # --------------------------------------------------------------------------- z levels (mm)
@@ -37,14 +41,21 @@ def tip_radius(g):
 TRAIN_SPACE = []
 for _n, _g in SPEC_["gears"].items():
     _z0, _z1 = _g["zRange"]
+    if _g.get("inCage") or (G02 and _g["arbor"] == "cage"):
+        continue                    # G-02: everything on the cage axis is covered by cageSwing below
     if _z1 > -3.3 and _z0 < -1.0:
         TRAIN_SPACE.append((_n, ARB[_g["arbor"]], tip_radius(_g), (_z0, _z1)))
 # things that are not gears but occupy the train space
 TRAIN_SPACE += [
     ("barrelDrum", ARB["barrel"], SPEC_["gears"]["barrelTeeth"]["z"] * 0.2 / 2 + 0.26, tuple(ZL["barrelDrum"])),
-    ("palletZone", ARB["pallet"], 3.0, (-2.25, -1.6)),          # pallet fork + pallet bridge (other agent)
-    ("balanceSwing", tuple(KO["balanceSwing"]["center"]), KO["balanceSwing"]["r"], tuple(KO["balanceSwing"]["zRange"])),
 ]
+if G02:
+    TRAIN_SPACE += [("cageSwing", tuple(KO["cageSwing"]["center"]), KO["cageSwing"]["r"], tuple(KO["cageSwing"]["zRange"]))]
+else:
+    TRAIN_SPACE += [
+        ("palletZone", ARB["pallet"], 3.0, (-2.25, -1.6)),          # pallet fork + pallet bridge (other agent)
+        ("balanceSwing", tuple(KO["balanceSwing"]["center"]), KO["balanceSwing"]["r"], tuple(KO["balanceSwing"]["zRange"])),
+    ]
 
 
 # --------------------------------------------------------------------------- 2D geometry
@@ -214,8 +225,8 @@ X_E = ARB["escape"]
 X_P = ARB["pallet"]
 X_BAL = ARB["balance"]
 X_CW = ARB["crownWheel"]
-BAL_R = KO["balanceSwing"]["r"]
-COCK = (tuple(KO["balanceCockFoot"]["center"]), KO["balanceCockFoot"]["r"])
+BAL_R = KO["cageSwing"]["r"] if G02 else KO["balanceSwing"]["r"]
+COCK = None if G02 else (tuple(KO["balanceCockFoot"]["center"]), KO["balanceCockFoot"]["r"])
 WIND_X = SPEC_["stem"]["windingPinionX"]
 
 LOBE_R = 3.05                     # barrel bridge lobe round the centre jewel
@@ -444,6 +455,67 @@ def motion_recess():
     return ccw(belt(cs))
 
 
+# --------------------------------------------------------------------------- G-02 (tourbillon) layout
+# Overrides of the G-01 layout above, only when CALIBRE=g02 (spec/G02.md). The cage turns on the old
+# balance axis; escape / pallet pivots, banking pins and the balance cock leave the plate and bridges.
+X_CAGE = X_BAL
+CAGE_R = BAL_R                       # keepOut.cageSwing r 5.6
+PEDESTAL = dict(c=X_CAGE, r_in=0.78, r_out=2.25, z=(-1.12, -1.0))      # fixed-wheel seat on the plate
+TB_Z = (-4.0, -3.5)                  # tourbillon bridge slab (cage.zLevels.tourbillonBridge)
+TB_FOOT_R = 0.78
+TB_FEET = []
+if G02:
+    PILLAR = ((-4.0, -12.85), 1.35)   # moved: the 84-tooth fourth wheel (tip 4.776, z -1.5..-1.36) passes 0.07 from the G-01 pillar
+    TRAIN_BRIDGE_CIRCLES = [
+        (X_3[0], X_3[1], THIRD_LOBE - GAP, +1),
+        rimc(201.6, 0.5),
+        (0.0, 0.0, RIM_R, +1),
+        rimc(224.0, 0.7),
+        (-8.6, -15.6, 3.1, -1),
+        (PILLAR[0][0], PILLAR[0][1], PILLAR[1], +1),
+        (2.05, -9.7, 0.85, +1),                           # shoulder under the fourth jewel
+        (X_CAGE[0], X_CAGE[1], BAL_CLEAR, -1),            # hug the cage swing
+        polar(BAL_CLEAR + 0.51, 149.97, X_BAL) + (0.5, +1),  # corner where the G-01 escape lobe was (tangent to the hug)
+        (X_C[0], X_C[1], LOBE_R + GAP, -1),
+    ]
+    TRAIN_SCREWS = [polar(SCREW_R, 213.0), PILLAR[0]]
+    BRIDGE_JEWELS = {
+        "barrel_bridge": [("center", X_C, 0.55, 1.05)],
+        "train_bridge": [("third", X_3, 0.50, 0.98), ("fourth", X_4, 0.50, 0.98)],
+    }
+    # cage lower pivot: jewel flush with the plate face, inside the pedestal ring; no cap jewel
+    PLATE_JEWELS = [
+        ("center", X_C, 0.70, 0.41, 1.00),
+        ("third", X_3, 0.45, 0.09, 0.80),
+        ("fourth", X_4, 0.48, 0.12, 0.82),
+        ("cage", X_CAGE, 0.55, 0.10, 0.95),
+    ]
+    BANKING_PIN_HOLES = []
+    ENGRAVING = [
+        ("G-02", 1.25, (-10.7, 1.05), 1.05),
+        ("NINETEEN  JEWELS", 0.46, (-10.7, -0.45), 1.08),
+        ("UNADJUSTED", 0.40, (-10.7, -1.3), 1.15),
+    ]
+    TB_FEET = [polar(6.62, 219.0, X_CAGE), polar(6.62, 21.0, X_CAGE)]
+
+
+def tourbillon_bridge_outline():
+    """Slim bar across the cage: foot pads at TB_FEET, a round boss over the cage axis (chaton),
+    concave waists on both sides of each arm. CCW, movement XY."""
+    A, B, C = TB_FEET[0], TB_FEET[1], X_CAGE
+    hub, foot = 1.02, TB_FOOT_R
+
+    def waist(p, q, side, w=0.92, R=7.0):
+        mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+        ux, uy = q[0] - p[0], q[1] - p[1]
+        L = math.hypot(ux, uy)
+        nx, ny = -uy / L * side, ux / L * side
+        return (mx + nx * (R + w / 2), my + ny * (R + w / 2), R, -1)
+    cs = [(A[0], A[1], foot, +1), waist(A, C, -1), (C[0], C[1], hub, +1), waist(C, B, -1), (B[0], B[1], foot, +1),
+          waist(B, C, -1), (C[0], C[1], hub, +1), waist(C, A, -1)]
+    return ccw(belt(cs))
+
+
 def clearance_report(verbose=True):
     """Numeric checks: feet vs every wheel in the train space, bridge slabs vs keepOuts."""
     rows, ok = [], True
@@ -459,9 +531,10 @@ def clearance_report(verbose=True):
         d = circle_clear(poly, X_BAL, BAL_R)
         rows.append((which, "balanceSwing", round(d, 3)))
         ok &= d >= 0.0
-        d = circle_clear(poly, COCK[0], COCK[1])
-        rows.append((which, "balanceCockFoot", round(d, 3)))
-        ok &= d >= 0.3
+        if COCK:
+            d = circle_clear(poly, COCK[0], COCK[1])
+            rows.append((which, "balanceCockFoot", round(d, 3)))
+            ok &= d >= 0.3
         for jn, jc, jr, sr in BRIDGE_JEWELS[which]:
             d = -poly_dist(jc, poly) - sr
             rows.append((which, f"jewel sink {jn} to edge", round(d, 3)))
@@ -672,7 +745,7 @@ def _r(p, n=3):
 
 
 def write_meta(path=None):
-    path = path or os.path.join(ROOT, "spec", "meta", "structure.json")
+    path = path or os.path.join(ROOT, "spec", "meta", "g02" if G02 else "", "structure.json")
     bb, tb = barrel_bridge_outline(), train_bridge_outline()
     meta = {
         "note": "Structure group (mainplate, bridges, screws, jewels, click). Movement coordinates, mm. "

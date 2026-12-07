@@ -3,6 +3,11 @@
  * computed. Implements spec/SPEC.md "Kinematics" exactly; all angles are radians in the
  * movement frame (about movement +Z for arbors; about the stem axis for stem parts) and are
  * kept unwrapped through the meshing chain.
+ *
+ * G-02 (meta.cage set, spec/G02.md "Kinematics"): the escapement angles (balance, fork, escape) are
+ * the G-01 functions in the CAGE frame; the cage angle θc is solved from the escape angle through
+ * the fixed-wheel mesh, and the fourth wheel follows the cage wheel (84 : 84). `angle` holds each
+ * part's angle in its own parent frame (cage-frame angles for in-cage parts); `cage` is θc.
  */
 import type { Meta, Movement, XY } from './meta'
 
@@ -42,6 +47,8 @@ export interface SimOutput {
   balance: number
   fork: number
   escape: number
+  /** G-02: cage angle θc about the cage axis, movement frame (0 for G-01) */
+  cage: number
   beat: number
   barrel: number
   arbor: number
@@ -70,30 +77,45 @@ export class Sim {
     this.mv = mv
     this.meta = meta
     for (const [k, a] of Object.entries(mv.arbors)) if (a.xy) this.xy[k] = (meta.arbors[k] ?? a.xy) as XY
+    if (meta.cage) this.xy.cage = meta.cage.cageXY
     for (const [k, g] of Object.entries(mv.gears)) this.z[k] = g.z
     this.state = {
       t: 0, wound: 0.8, arbor: 0, stem: 0, windingPinion: 0, setting: 0,
       clock0: clockSeconds, secOffset: 0, cannonOffset: 0, hourOffset: 0, lastBarrel: 0,
     }
     this.out = {
-      angle: {}, balance: 0, fork: 0, escape: 0, beat: 0, barrel: 0, arbor: 0, wound: 0.8,
+      angle: {}, balance: 0, fork: 0, escape: 0, cage: 0, beat: 0, barrel: 0, arbor: 0, wound: 0.8,
       displaySeconds: clockSeconds, clickPhase: 0,
     }
-    // phase the hands from the gear train at t = 0 so they show the wall clock
-    this.compute()
+    this.phaseHands()
+  }
+
+  /** Phase the hands from the gear train at t = 0 so they show the wall clock. */
+  private phaseHands() {
     const s = this.state
+    const t = s.t, clockSeconds = s.clock0
+    s.t = 0
+    s.secOffset = 0; s.cannonOffset = 0; s.hourOffset = 0
+    this.compute()
     const sec = ((clockSeconds % 60) + 60) % 60
     s.secOffset = -TAU * sec / 60 - this.out.angle.fourth_wheel
     s.cannonOffset = -TAU * (clockSeconds % 3600) / 3600 - this.out.angle.center_wheel
     this.compute()
     s.hourOffset = -TAU * (clockSeconds % 43200) / 43200 - this.out.angle.hour_wheel
     s.lastBarrel = this.out.barrel
+    s.t = t
     this.compute()
   }
 
   setMeta(meta: Meta) {
     this.meta = meta
     for (const [k, a] of Object.entries(this.mv.arbors)) if (a.xy) this.xy[k] = (meta.arbors[k] ?? a.xy) as XY
+    if (meta.cage) {
+      // published cage phases move the train by up to a tooth: re-phase the hands
+      this.xy.cage = meta.cage.cageXY
+      this.phaseHands()
+      this.state.lastBarrel = this.out.barrel // no let-down spike from the phase change
+    }
   }
 
   /** θ_B = α + π + π/z_B − (θ_A − α)·z_A/z_B, α = atan2(B − A) */
@@ -158,7 +180,20 @@ export class Sim {
     const escape = e.escapePhaseDeg * DEG + stepRad * (j + smoothstep(0.25, 1, p))
 
     // going train, phased backwards from the escape wheel
-    const fourth = this.mesh('escapePinion', 'fourthWheel', escape)
+    const cg = this.meta.cage
+    let fourth: number, cage = 0
+    if (cg) {
+      // tourbillon: the escape pinion (cage frame) rolls on the fixed wheel, whose apparent angle in
+      // the cage frame is φ − θc. SPEC meshing, fixed wheel → escape pinion, α = atan2(escapeXY):
+      //   θe = α + π + π/zp − ((φ − θc) − α)·zf/zp   ⇒   θc = φ − α − (α + π + π/zp − θe)·zp/zf
+      const al = Math.atan2(cg.escapeXY[1], cg.escapeXY[0])
+      const zf = this.z.fixedWheel, zp = this.z.escapePinion
+      cage = cg.fixedWheelPhaseDeg * DEG - al - (al + Math.PI + Math.PI / zp - escape) * zp / zf
+      // the cage wheel (lower plate of the cage) drives the fourth wheel 1 : 1
+      fourth = this.mesh('cageWheel', 'fourthWheel', cage + cg.cageWheelPhaseDeg * DEG)
+    } else {
+      fourth = this.mesh('escapePinion', 'fourthWheel', escape)
+    }
     const third = this.mesh('fourthPinion', 'thirdWheel', fourth)
     const center = this.mesh('thirdPinion', 'centerWheel', third)
     const barrel = this.mesh('centerPinion', 'barrelTeeth', center)
@@ -214,6 +249,7 @@ export class Sim {
     o.balance = balance
     o.fork = fork
     o.escape = escape
+    o.cage = cage
     o.beat = j
     o.barrel = barrel
     o.arbor = s.arbor

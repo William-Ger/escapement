@@ -30,7 +30,10 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SPEC = json.load(open(os.path.join(ROOT, "spec", "movement.json")))
+CALIBRE = os.environ.get("CALIBRE", "g01").strip().lower() or "g01"
+# Under CALIBRE=g02 the escapement design is still the full-size G-01 one (the g02 spec keeps the
+# G-01 escape/pallet/balance arbors and levels); the G-02 scripts scale it by cage.scale.
+SPEC = json.load(open(os.path.join(ROOT, "spec", "movement.g02.json" if CALIBRE == "g02" else "movement.json")))
 
 E_XY = tuple(SPEC["arbors"]["escape"]["xy"])
 P_XY = tuple(SPEC["arbors"]["pallet"]["xy"])

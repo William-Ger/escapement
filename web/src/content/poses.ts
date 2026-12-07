@@ -3,7 +3,8 @@
  * Everything here is pure data. Coordinates are movement millimetres (spec/SPEC.md).
  */
 import { defaultPose, type CameraPose, type Pose } from '@/state/stage'
-import { GROUPS, PART_BY_ID, type GroupId } from '@/data/parts'
+import { GROUPS, byId, type GroupId, type PartDef } from '@/data/registry'
+import { G01_PARTS } from '@/data/parts.g01'
 import M from '@spec/movement.json'
 export { M }
 
@@ -26,7 +27,7 @@ export const xy = (arbor: string): [number, number] => ARBOR[arbor].xy
 
 /** Rough resting position of each part (x, y, z) in movement mm, used to aim the camera.
  *  Rotating parts use their arbor; static parts use an eyeballed centroid. */
-const ANCHOR: Record<string, [number, number, number]> = {
+export const ANCHOR: Anchors = {
   crystal: [0, 0, 3.2], bezel: [0, 0, 3.0], case_middle: [0, 0, -1.3],
   strap_top: [0, 26, -1], strap_bottom: [0, -26, -1],
   caseback: [0, 0, -5.7], caseback_crystal: [0, 0, -5.7],
@@ -49,19 +50,27 @@ const ANCHOR: Record<string, [number, number, number]> = {
 
 export type Explode = Record<GroupId, number>
 
-/** Where a part actually is once the pose's explode has been applied: aim cameras with this. */
-export function aim(id: string, explode: Partial<Explode> = {}, dz = 0): [number, number, number] {
-  const p = PART_BY_ID[id]
-  const a = ANCHOR[id] ?? [0, 0, 0]
-  const e = explode[p.group] ?? 0
-  return [a[0] + (p.slideX ?? 0) * e, a[1], a[2] + p.lift * e + dz]
+export type Anchors = Record<string, [number, number, number]>
+
+/** Bind the aiming helpers to one calibre's registry and resting positions. */
+export function makeAim(parts: Record<string, PartDef>, anchors: Anchors) {
+  /** Where a part actually is once the pose's explode has been applied: aim cameras with this. */
+  const aim = (id: string, explode: Partial<Explode> = {}, dz = 0): [number, number, number] => {
+    const p = parts[id]
+    const a = anchors[id] ?? [0, 0, 0]
+    const e = explode[p.group] ?? 0
+    return [a[0] + (p.slideX ?? 0) * e, a[1], a[2] + p.lift * e + dz]
+  }
+  /** Midpoint of several parts (after explode). */
+  const aimBetween = (ids: string[], explode: Partial<Explode> = {}): [number, number, number] => {
+    const pts = ids.map((i) => aim(i, explode))
+    return [0, 1, 2].map((k) => pts.reduce((s, q) => s + q[k], 0) / pts.length) as [number, number, number]
+  }
+  return { aim, aimBetween }
 }
 
-/** Midpoint of several parts (after explode). */
-export function aimBetween(ids: string[], explode: Partial<Explode> = {}): [number, number, number] {
-  const pts = ids.map((i) => aim(i, explode))
-  return [0, 1, 2].map((k) => pts.reduce((s, q) => s + q[k], 0) / pts.length) as [number, number, number]
-}
+/** G-01's aiming helpers. */
+export const { aim, aimBetween } = makeAim(byId(G01_PARTS), ANCHOR)
 
 /**
  * Slide a look-at point sideways on screen by `right` mm (negative = left) for a camera at

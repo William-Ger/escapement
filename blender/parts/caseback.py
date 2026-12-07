@@ -68,6 +68,6 @@ def legend(body, top):
 
 
 top_txt = legend("STAINLESS STEEL  ·  SAPPHIRE CRYSTAL  ·  5 ATM", True)
-bot_txt = legend("GERSTUNG  ·  CALIBRE G-01  ·  HAND-WOUND", False)
+bot_txt = legend("GERSTUNG  ·  %s  ·  HAND-WOUND" % SPEC["name"].upper(), False)
 export_part("caseback", [ring, top_txt, bot_txt], meta=dict(windowR=C["cb_win"], outerZ=zo, notches=6))
 review("case_caseback", views=("bottom", "three_quarter_back"), size=900)

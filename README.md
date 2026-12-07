@@ -17,9 +17,22 @@ those ratios.
 
 ![Balance chapter](docs/images/web-balance.jpg)
 
+## Two movements
+
+| | Page | Blender file |
+|---|---|---|
+| **Calibre G-01**: hand-wound, small seconds, 17 jewels | [/](https://escapement.willgerstung.com) | `blender/escapement.blend` |
+| **Calibre G-02**: the same movement with a one-minute tourbillon, 19 jewels | [/tourbillon](https://escapement.willgerstung.com/tourbillon) | `blender/tourbillon.blend` |
+
+![Tourbillon cage, rendered from the Blender file](docs/images/blender-tourbillon-cage.jpg)
+
+In G-02 the escape wheel, pallet fork, balance and hairspring ride in a cage that turns once a
+minute. The fourth wheel drives the cage 84:84; the escape pinion rolls round a 70-tooth wheel
+that is screwed to the plate. `spec/G02.md` has the layout and the kinematics.
+
 ## The Blender model
 
-`blender/escapement.blend` (Blender 5.0) holds the whole watch and every part. Reuse it for
+`blender/escapement.blend` and `blender/tourbillon.blend` (Blender 5.0) each hold a whole watch and every part. Reuse it for
 anything; see the licence below.
 
 | Scene | What is in it |
@@ -51,6 +64,8 @@ The model is generated, not hand-modelled.
 ```
 blender/run.sh blender/parts/third_wheel.py   # one part  -> web/public/parts/third_wheel.glb
 blender/run.sh blender/build_blend.py         # all parts -> blender/escapement.blend + renders
+CALIBRE=g02 blender/run.sh blender/parts/g02/tourbillon_cage.py   # a G-02 part -> web/public/parts/g02/
+blender/run.sh blender/build_blend.py -- --g02                    # -> blender/tourbillon.blend
 ```
 
 `blender/run.sh` expects Blender at `/Applications/Blender.app` (macOS); edit the path for other
@@ -68,7 +83,7 @@ npm install
 npm run dev        # http://127.0.0.1:5183/
 ```
 
-Useful URLs while developing: `?chapter=7`, `?beat=27`, `?explore`, `?explore&part=escape_wheel`.
+Useful URLs while developing: `/tourbillon`, `?chapter=7`, `?beat=27`, `?explore`, `?explore&part=escape_wheel`.
 
 | Path | |
 |---|---|

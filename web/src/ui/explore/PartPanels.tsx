@@ -78,11 +78,11 @@ export function PartCard({ className }: { className?: string }) {
   const selected = useUI((s) => s.selected)
   const copy = selected ? PART_COPY[selected] : null
   const sys = useMemo(() => (selected ? LIST.find((s) => s.parts.some((p) => p.id === selected)) : null), [selected])
-  const ch = copy ? CHAPTERS[copy.chapter] : null
+  const ch = copy && copy.chapter != null ? CHAPTERS[copy.chapter] : null
 
   return (
     <AnimatePresence mode="wait">
-      {selected && copy && ch ? (
+      {selected && copy ? (
         <motion.article
           key={selected}
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
@@ -112,7 +112,7 @@ export function PartCard({ className }: { className?: string }) {
               ))}
             </dl>
           )}
-          <div className="mt-5 flex flex-col items-start gap-2 border-t border-hairline pt-4">
+          {ch && copy.chapter != null && <div className="mt-5 flex flex-col items-start gap-2 border-t border-hairline pt-4">
             <p className="smallcaps text-ivory-faint">{plateNo(copy.chapter)} — {ch.title}</p>
             <button
               type="button"
@@ -121,7 +121,7 @@ export function PartCard({ className }: { className?: string }) {
             >
               Replay chapter →
             </button>
-          </div>
+          </div>}
         </motion.article>
       ) : (
         <motion.div

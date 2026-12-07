@@ -13,6 +13,7 @@
  *   --explore         switch the UI store to explore mode
  *   --fps <s>         after settling, measure uncapped fps for <s> seconds
  *   --url <url>       dev server (default http://127.0.0.1:5183/)
+ *   --path <p>        calibre page on that server: / (G-01, default) or /tourbillon (G-02)
  *   --swiftshader     force software GL (no GPU)
  *   --batch <json>    file with [{ "out": "a.png", "pose": {...}, "t": 0.13 }, ...] rendered in one page load
  */
@@ -24,7 +25,7 @@ const args = process.argv.slice(2)
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d }
 const flag = (k) => args.includes(`--${k}`)
 
-const url = opt('url', 'http://127.0.0.1:5183/')
+const url = new URL(opt('path', '/'), opt('url', 'http://127.0.0.1:5183/')).href
 const W = Number(opt('w', 1280)), H = Number(opt('h', 800)), DPR = Number(opt('dpr', 1))
 const out = opt('out', 'shots/shot.png')
 const pose = JSON.parse(opt('pose', '{}'))

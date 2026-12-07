@@ -1,0 +1,21 @@
+{
+ "name": "train_bridge",
+ "tris": 5326,
+ "bboxMin": [
+  -16.5386,
+  -14.2,
+  -4.0
+ ],
+ "bboxMax": [
+  4.3582,
+  -2.2532,
+  -1.0
+ ],
+ "materials": [
+  "rhodium",
+  "steel_polished"
+ ],
+ "meta": {
+  "note": "static, movement coordinates"
+ }
+}

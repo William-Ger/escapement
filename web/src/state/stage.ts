@@ -9,7 +9,7 @@
  * Coordinates are movement millimetres (see spec/SPEC.md): +Z dial, -Z caseback, +X = 3 o'clock.
  */
 import { create } from 'zustand'
-import { GROUPS, type GroupId } from '@/data/parts'
+import { GROUPS, type GroupId } from '@/data/registry'
 
 export interface CameraPose {
   /** point looked at, movement mm (it follows the watch as it flips) */

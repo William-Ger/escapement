@@ -340,8 +340,8 @@ def write_meta():
         "studZ": list(STUD_Z),
         "stemProfile": STEM,
     }
-    os.makedirs(os.path.join(ROOT, "spec", "meta"), exist_ok=True)
-    json.dump(meta, open(os.path.join(ROOT, "spec", "meta", "keyless.json"), "w"), indent=1)
+    os.makedirs(META_DIR, exist_ok=True)
+    json.dump(meta, open(os.path.join(META_DIR, "keyless.json"), "w"), indent=1)
 
 
 # ----------------------------------------------------------------------------- geometry helpers

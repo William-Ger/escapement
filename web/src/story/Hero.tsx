@@ -1,9 +1,10 @@
 /** Chapter 0 and the closing call to action. */
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { line, Rule, stagger } from './Blocks'
 import { GitHubMark, REPO_URL } from '@/ui/GitHubLink'
 import { enterExplore, scrollToChapter } from './shell'
+import { CALIBRE } from '@/calibre'
 
 function useNow(stepMs = 1000) {
   const [now, setNow] = useState(() => new Date())
@@ -27,29 +28,27 @@ export function Hero() {
   const h = now.getHours()
   const clock = `${((h + 11) % 12) + 1}:${String(now.getMinutes()).padStart(2, '0')}`
   const secs = now.toLocaleTimeString('en-GB', { hour12: false })
+  const [before, after] = CALIBRE.hero.line.split('{time}')
   return (
     <motion.div variants={stagger} className="relative">
-      <motion.p variants={line} className="smallcaps text-brass max-md:hidden">A mechanical watch, explained</motion.p>
+      <motion.p variants={line} className="smallcaps text-brass max-md:hidden">{CALIBRE.hero.kicker}</motion.p>
       <motion.h1
         id="hero-title"
         variants={line}
         className="display mt-5 text-[clamp(3.6rem,10vw,9.5rem)] leading-[0.86] text-ivory"
         style={{ fontVariationSettings: '"opsz" 144, "SOFT" 0, "WONK" 1', fontWeight: 300, letterSpacing: '-0.035em' }}
       >
-        Escapement
+        {CALIBRE.hero.title}
       </motion.h1>
       <Rule className="mt-8 w-40" />
       <motion.p variants={line} className="display mt-7 text-[clamp(1.4rem,2.3vw,2rem)] leading-[1.25] text-ivory" style={{ fontStyle: 'italic', fontVariationSettings: '"opsz" 48, "SOFT" 80' }}>
-        It is <time dateTime={now.toISOString()} className="not-italic text-brass tabular">{clock}</time> {partOfDay(h)}. No battery was involved.
+        {before}<time dateTime={now.toISOString()} className="not-italic text-brass tabular">{clock}</time>{after.replace('{when}', partOfDay(h))}
       </motion.p>
       <motion.p variants={line} className="measure mt-5 text-[1.0625rem] leading-[1.7] text-ivory-dim">
-        The watch on this page keeps your time with a coiled spring, a train of brass wheels and a balance swinging five beats a second. Scroll, and we will take it apart one plate at a time.
+        {CALIBRE.hero.body}
       </motion.p>
       <motion.div variants={line} className="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ivory-faint">
-        <span>Hand-wound</span><span aria-hidden className="text-brass-dim">·</span>
-        <span>17 jewels</span><span aria-hidden className="text-brass-dim">·</span>
-        <span>18,000 beats / h</span><span aria-hidden className="text-brass-dim">·</span>
-        <span>45 h reserve</span><span aria-hidden className="text-brass-dim">·</span>
+        {CALIBRE.hero.facts.map((f) => <Fragment key={f}><span>{f}</span><span aria-hidden className="text-brass-dim">·</span></Fragment>)}
         <span className="tabular text-ivory-dim" aria-label="Local time">{secs}</span>
       </motion.div>
     </motion.div>
@@ -80,10 +79,10 @@ export function Cta() {
     <motion.div variants={stagger} className="text-center">
       <Rule className="mx-auto mb-8 w-24 origin-center" />
       <motion.p variants={line} className="display text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.25] text-ivory" style={{ fontStyle: 'italic', fontVariationSettings: '"opsz" 48, "SOFT" 80' }}>
-        Energy, held carefully and let go in equal pieces, is time.
+        {CALIBRE.cta.line}
       </motion.p>
       <motion.p variants={line} className="mx-auto mt-5 max-w-[30em] text-[1.0625rem] leading-[1.7] text-ivory-dim">
-        Now take it apart yourself: turn it over, pull the layers away, slow the balance to a crawl or run a day in a minute.
+        {CALIBRE.cta.body}
       </motion.p>
       <motion.div variants={line} className="pointer-events-auto mt-9 flex flex-wrap items-center justify-center gap-4">
         <button
@@ -104,6 +103,11 @@ export function Cta() {
           <GitHubMark className="size-3.5" /> GitHub
         </a>
         , free to reuse.
+      </motion.p>
+      <motion.p variants={line} className="pointer-events-auto mx-auto mt-4 max-w-[34em] text-[0.95rem] leading-[1.7] text-ivory-faint">
+        <a href={CALIBRE.other.path} className="text-ivory-dim underline decoration-brass/60 underline-offset-4 transition-colors hover:text-ivory">
+          {CALIBRE.other.cta} →
+        </a>
       </motion.p>
     </motion.div>
   )

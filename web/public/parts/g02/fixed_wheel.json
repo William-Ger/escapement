@@ -1,0 +1,44 @@
+{
+ "name": "fixed_wheel",
+ "tris": 14348,
+ "bboxMin": [
+  5.596,
+  -12.2021,
+  -1.275
+ ],
+ "bboxMax": [
+  12.804,
+  -4.9979,
+  -1.04
+ ],
+ "materials": [
+  "brass",
+  "blued_steel"
+ ],
+ "meta": {
+  "calibre": "G-02",
+  "teeth": 70,
+  "m": 0.09929,
+  "z": [
+   -1.24,
+   -1.12
+  ],
+  "center": [
+   9.2,
+   -8.6
+  ],
+  "fixedWheelPhaseDeg": 185.75262,
+  "centreHoleR": 0.45,
+  "screws": {
+   "r": 1.55,
+   "anglesDeg": [
+    215.7526,
+    335.7526,
+    455.7526
+   ],
+   "headR": 0.175,
+   "headTopZ": -1.275
+  },
+  "note": "static, movement coordinates; tooth 0 at fixedWheelPhaseDeg about the cage axis"
+ }
+}

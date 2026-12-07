@@ -1,4 +1,5 @@
 import { cn } from '@/ui/lib/utils'
+import { CALIBRE, CALIBRES } from '@/calibre'
 
 export const REPO_URL = 'https://github.com/William-Ger/escapement'
 
@@ -25,6 +26,26 @@ export function GitHubLink({ className }: { className?: string }) {
     >
       <GitHubMark className="size-3.5" />
       <span className="max-md:hidden">GitHub</span>
+    </a>
+  )
+}
+
+/** The other calibre's page (a full page load), styled like the GitHub link. */
+export function CalibreLink({ className }: { className?: string }) {
+  const o = CALIBRE.other
+  const code = Object.values(CALIBRES).find((c) => c.path === o.path)?.code ?? o.label
+  return (
+    <a
+      href={o.path}
+      aria-label={o.cta}
+      title={o.cta}
+      className={cn(
+        'pointer-events-auto inline-flex shrink-0 items-center gap-2 border border-hairline px-3 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ivory-dim transition-colors hover:border-brass/60 hover:text-ivory max-md:px-2.5 max-md:py-1.5',
+        className,
+      )}
+    >
+      <span className="max-md:hidden">{o.label}</span>
+      <span className="md:hidden">{code}</span>
     </a>
   )
 }

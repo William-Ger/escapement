@@ -1,0 +1,44 @@
+{
+ "name": "balance_wheel",
+ "tris": 16364,
+ "bboxMin": [
+  -3.0448,
+  -3.0448,
+  -3.135
+ ],
+ "bboxMax": [
+  3.0448,
+  3.0448,
+  -1.43
+ ],
+ "materials": [
+  "gold",
+  "steel_polished",
+  "ruby"
+ ],
+ "meta": {
+  "jewelHeadingDeg": 149.96739077671288,
+  "impulseRadius": 0.54,
+  "safetyRollerR": 0.4304,
+  "rimOuter": 2.94,
+  "screwReach": 3.048,
+  "hairspring": {
+   "colletRadius": 0.252,
+   "outerRadius": 1.77,
+   "z": -2.71,
+   "studAngleDeg": 330.0,
+   "turns": 13
+  },
+  "calibre": "G-02",
+  "scale": 0.6,
+  "rimZ": [
+   -2.53,
+   -2.23
+  ],
+  "pivots": {
+   "lowerTipZ": -1.43,
+   "upperTipZ": -3.135,
+   "r": 0.028
+  }
+ }
+}

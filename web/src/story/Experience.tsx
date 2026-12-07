@@ -9,7 +9,8 @@ import { stage, useUI } from '@/state/stage'
 import { Story } from './Story'
 import { Rail } from './Rail'
 import { Loader } from './Loader'
-import { GitHubLink } from '@/ui/GitHubLink'
+import { CalibreLink, GitHubLink } from '@/ui/GitHubLink'
+import { CALIBRE } from '@/calibre'
 import { commit, enterExplore, scrollToBeat, scrollToChapter, useShell } from './shell'
 import { lockScroll, startLenis, stopLenis } from './lenis'
 import { useNarrow } from './useNarrow'
@@ -73,9 +74,10 @@ function Masthead() {
             onClick={() => scrollToChapter(0)}
             className={cn('pointer-events-auto smallcaps text-ivory-dim transition-opacity hover:text-ivory max-md:hidden', chapter === 0 && 'opacity-0')}
           >
-            Escapement <span className="text-brass-dim">— Calibre G-01</span>
+            {CALIBRE.hero.title} <span className="text-brass-dim">— {CALIBRE.name}</span>
           </button>
           <div className="ml-auto flex items-center gap-2.5">
+            <CalibreLink />
             <GitHubLink />
           {toured && (
               <button

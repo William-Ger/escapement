@@ -65,11 +65,11 @@ function finishFor(part: string, slot: Slot): FinishUse | null {
   if (slot === 'dial') return { id: 'dial', aniso: 0, normal: 0.5 }
   if (slot === 'leather') return { id: 'leather', aniso: 0, normal: 1.0 }
   if (slot === 'ruby' || slot === 'blued_steel' || slot === 'sapphire' || slot === 'dial_print') return null
-  if (['barrel_bridge', 'train_bridge', 'balance_cock'].includes(part) && slot === 'rhodium') return { id: 'geneva', aniso: 0.8, normal: 1, rough: 0.2 }
+  if (['barrel_bridge', 'train_bridge', 'balance_cock', 'tourbillon_bridge'].includes(part) && slot === 'rhodium') return { id: 'geneva', aniso: 0.8, normal: 1, rough: 0.2 }
   if (['mainplate', 'pallet_bridge'].includes(part) && slot === 'rhodium') return { id: 'perlage', aniso: 0.7, normal: 0.6, rough: 0.33 }
   if (['barrel', 'barrel_lid', 'ratchet_wheel'].includes(part)) return { id: 'snailing', aniso: 0.8, normal: 1, rough: 0.2 }
   if (part === 'crown_wheel') return { id: 'sunburst', aniso: 0.8, normal: 1, rough: 0.2 }
-  if (['center_wheel', 'third_wheel', 'fourth_wheel', 'minute_wheel', 'hour_wheel', 'intermediate_setting_wheel'].includes(part) && slot === 'brass')
+  if (['center_wheel', 'third_wheel', 'fourth_wheel', 'minute_wheel', 'hour_wheel', 'intermediate_setting_wheel', 'fixed_wheel'].includes(part) && slot === 'brass')
     return { id: 'circular', aniso: 0.85, normal: 1, rough: 0.22 }
   return null
 }

@@ -15,9 +15,19 @@ import bpy, bmesh, json, math, os, sys
 from mathutils import Vector, Matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PARTS_DIR = os.path.join(ROOT, "web", "public", "parts")
-REVIEW_DIR = os.path.join(ROOT, "blender", "review")
-SPEC = json.load(open(os.path.join(ROOT, "spec", "movement.json")))
+# Calibre switch: CALIBRE=g02 reads spec/movement.g02.json, exports to web/public/parts/g02/,
+# publishes meta to spec/meta/g02/ and renders to blender/review/g02/. Unset = G-01, unchanged.
+CALIBRE = os.environ.get("CALIBRE", "g01").strip().lower() or "g01"
+G02 = CALIBRE == "g02"
+G01_PARTS_DIR = os.path.join(ROOT, "web", "public", "parts")
+PARTS_DIR = os.path.join(G01_PARTS_DIR, "g02") if G02 else G01_PARTS_DIR
+REVIEW_DIR = os.path.join(ROOT, "blender", "review", "g02") if G02 else os.path.join(ROOT, "blender", "review")
+META_DIR = os.path.join(ROOT, "spec", "meta", "g02") if G02 else os.path.join(ROOT, "spec", "meta")
+SPEC = json.load(open(os.path.join(ROOT, "spec", "movement.g02.json" if G02 else "movement.json")))
+if G02:   # movement.g02.json names arbor "cage" in its gears but does not list it: alias to the cage axis
+    SPEC["arbors"].setdefault("cage", {"xy": list(SPEC["keepOut"]["cageSwing"]["center"])})
+# G-01 parts that do not exist in G-02 (import_part never falls back to them under CALIBRE=g02)
+G02_DROPPED = ("balance_cock", "pallet_bridge", "banking_pins")
 
 # slot name -> (base colour, metallic, roughness, transmission) used ONLY for review renders
 MATERIALS = {
@@ -385,7 +395,11 @@ def export_part(name, objs, pivot=(0.0, 0.0), meta=None):
 def import_part(name, at=(0.0, 0.0)):
     """Bring an already-exported part back in (for assembly/clearance review renders)."""
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(PARTS_DIR, name + ".glb"))
+    path = os.path.join(PARTS_DIR, name + ".glb")
+    if G02 and not os.path.exists(path):          # G-02: everything not re-made comes from G-01
+        assert name not in G02_DROPPED, f"{name} is not part of G-02"
+        path = os.path.join(G01_PARTS_DIR, name + ".glb")
+    bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
     for o in new:
         if o.parent is None:

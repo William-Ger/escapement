@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import { defaultPose, useUI, type Pose } from '@/state/stage'
 import { GROUPS, PART_BY_ID, type GroupId } from '@/data/parts'
+import { CALIBRE_ID } from '@/calibre'
 import { partName, PART_COPY } from '@/content/parts'
 
 /** Speed stops, simulation seconds per real second. */
@@ -13,7 +14,7 @@ export const SPEEDS: { v: number; label: string }[] = [
 export const REAL_TIME = SPEEDS.findIndex((s) => s.v === 1)
 
 /** Layer toggles shown to the reader; each drives one or more groups' opacity. */
-export const LAYERS: { id: string; label: string; groups: GroupId[] }[] = [
+const G01_LAYERS: { id: string; label: string; groups: GroupId[] }[] = [
   { id: 'case', label: 'Case and strap', groups: ['case'] },
   { id: 'crystal', label: 'Crystal and bezel', groups: ['crystal'] },
   { id: 'caseback', label: 'Caseback', groups: ['caseback'] },
@@ -27,6 +28,12 @@ export const LAYERS: { id: string; label: string; groups: GroupId[] }[] = [
   { id: 'escapement', label: 'Escapement', groups: ['escapement'] },
   { id: 'balance', label: 'Balance and cock', groups: ['balance'] },
 ]
+/** G-02: no balance cock; the cage and its bridge are their own layer */
+const G02_LAYERS = [
+  ...G01_LAYERS.map((l) => (l.id === 'balance' ? { ...l, label: 'Balance and hairspring' } : l)),
+  { id: 'tourbillon', label: 'Tourbillon cage and bridge', groups: ['tourbillon'] as GroupId[] },
+]
+export const LAYERS = CALIBRE_ID === 'g02' ? G02_LAYERS : G01_LAYERS
 
 const allGroups = (v: number) => Object.fromEntries(GROUPS.map((g) => [g, v])) as Record<GroupId, number>
 const allLayers = (v: boolean) => Object.fromEntries(LAYERS.map((l) => [l.id, v])) as Record<string, boolean>

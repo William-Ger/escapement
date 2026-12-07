@@ -83,7 +83,7 @@ export function LabelDriver({ rig }: { rig: React.RefObject<Rig | null> }) {
           if (s.sub) { s.sub.textContent = L?.sub ?? ''; s.sub.style.display = L?.sub ? 'block' : 'none' }
         }
       }
-      const p = L && s.key === key ? r.partCenter(L.part, tmp.current) : null
+      const p = L && s.key === key ? r.partCenter(L.part, tmp.current, L.at) : null
       let visible = false
       if (p) {
         p.project(camera)

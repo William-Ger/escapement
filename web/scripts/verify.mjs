@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 // End-to-end check on a cold load: real wheel scroll down and up at DPR 2, explore mode entered
-// mid-story, and motion probes (winding, setting, train).  node scripts/verify.mjs [outDir]
+// mid-story, and motion probes (G-01: winding, setting, train; G-02: the cage carrier).
+//   node scripts/verify.mjs [outDir] [--path /tourbillon]
 import { chromium } from 'playwright'
 import fs from 'node:fs'
-const out = process.argv[2] ?? '../review/verify'
+const argv = process.argv.slice(2)
+const pi = argv.indexOf('--path')
+const PATH = pi >= 0 ? argv.splice(pi, 2)[1] : '/'
+const G02 = PATH.replace(/\/+$/, '') === '/tourbillon'
+const out = argv[0] ?? '../review/verify'
 fs.mkdirSync(out, { recursive: true })
-const URL = 'http://127.0.0.1:5183/'
+const URL = new globalThis.URL(PATH, 'http://127.0.0.1:5183/').href
+/** a beat with parts hidden, to enter explore from */
+const MID_BEAT = G02 ? 6 : 27
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--use-angle=metal'] })
 const errs = []
 const open = async (url, dpr = 1) => {
@@ -54,13 +61,13 @@ report.fps = await page.evaluate(() => window.__watch.telemetry.fps)
 await page.context().close()
 
 // B. explore entered mid-story from a beat with hidden parts
-page = await open(URL + '?beat=27')
+page = await open(URL + `?beat=${MID_BEAT}`)
 await page.waitForTimeout(2500)
-report.hiddenInBeat27 = (await visible(page)).hidden.length
+report[`hiddenInBeat${MID_BEAT}`] = (await visible(page)).hidden.length
 await page.evaluate(() => window.__watch.useUI.getState().setMode('explore'))
 await page.waitForTimeout(3000)
 report.hiddenInExplore = await visible(page)
-await page.screenshot({ path: `${out}/explore-from-beat27.png` })
+await page.screenshot({ path: `${out}/explore-from-beat${MID_BEAT}.png` })
 await page.getByRole('navigation', { name: 'Parts' }).getByText('Escape wheel', { exact: false }).first().click()
 await page.waitForTimeout(2000)
 report.selected = await page.evaluate(() => window.__watch.useUI.getState().selected)
@@ -76,6 +83,53 @@ await page.waitForTimeout(2500)
 await page.screenshot({ path: `${out}/explore-flipped.png` })
 report.flipTarget = await page.evaluate(() => window.__watch.stage.target.flip)
 await page.context().close()
+
+if (G02) {
+  // C (G-02). the cage carrier: the escape arbor rides at cageXY + R(θc)·escapeXY, its own angle is
+  // the cage-frame escape angle, its label anchor follows it, and it can be picked while it moves
+  page = await open(URL + '?explore')
+  await page.waitForTimeout(2500)
+  const probe = (t) => page.evaluate(async (t) => {
+    const w = window.__watch, e = w.engine
+    e.pin(t)
+    await new Promise((r) => { let n = 0; const f = () => (++n > 4 ? r() : requestAnimationFrame(f)); f() })
+    const rig = e.rig, n = e.parts.byId.get('escape_wheel'), c = e.meta.cage
+    const spin = rig.spinG
+    const wp = n.pivot.getWorldPosition(new n.pivot.position.constructor())
+    const lp = spin.worldToLocal(wp.clone())
+    const th = rig.sim.out.cage
+    const want = [c.cageXY[0] + Math.cos(th) * c.escapeXY[0] - Math.sin(th) * c.escapeXY[1], c.cageXY[1] + Math.sin(th) * c.escapeXY[0] + Math.cos(th) * c.escapeXY[1]]
+    const lab = spin.worldToLocal(rig.partCenter('escape_wheel', wp.clone()))
+    return { t, cageDeg: +(th * 180 / Math.PI).toFixed(4), pivotMM: [+lp.x.toFixed(4), +(-lp.z).toFixed(4)], wantMM: want.map((v) => +v.toFixed(4)),
+      labelMM: [+lab.x.toFixed(4), +(-lab.z).toFixed(4)], pivotAngleDeg: +(n.pivot.rotation.y * 180 / Math.PI).toFixed(4), simEscapeDeg: +(rig.sim.out.angle.escape_wheel * 180 / Math.PI).toFixed(4),
+      carrierDeg: +(n.carrier.rotation.y * 180 / Math.PI).toFixed(4), source: e.meta.sources, fellBack: e.parts.fellBack, missing: e.parts.missing }
+  }, t)
+  report.carrier = [await probe(12.3), await probe(31.7)]
+  report.carrierError = report.carrier.map((p) => Math.hypot(p.pivotMM[0] - p.wantMM[0], p.pivotMM[1] - p.wantMM[1]))
+  // pick the escape wheel on screen with the cage turned so the wheel faces the movement centre (clear
+  // of the caseback ring): a point on its rim, away from the balance
+  const c0 = (await probe(0)).cageDeg
+  const toward = Math.atan2(8.6, -9.2) * 180 / Math.PI - Math.atan2(1.9132, -3.3095) * 180 / Math.PI
+  report.pick = await probe(((((toward - c0) % 360) + 360) % 360) / 6)
+  const xy = await page.evaluate(() => {
+    const e = window.__watch.engine, n = e.parts.byId.get('escape_wheel'), cam = e.camera
+    const p = n.pivot.localToWorld(new n.pivot.position.constructor(0, -1.75, 0))
+    const q = n.pivot.getWorldPosition(new n.pivot.position.constructor()); const axis = e.rig.spinG.localToWorld(new n.pivot.position.constructor(e.meta.cage.cageXY[0], -1.75, -e.meta.cage.cageXY[1]))
+    const out = q.clone().sub(axis).setY(0).normalize().multiplyScalar(1.15)
+    p.add(out).project(cam)
+    return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]
+  })
+  await page.evaluate(() => window.__watch.useUI.getState().select(null))
+  await page.mouse.click(xy[0], xy[1])
+  await page.waitForTimeout(600)
+  report.pickedAt = xy.map(Math.round)
+  report.picked = await page.evaluate(() => window.__watch.useUI.getState().selected)
+  await page.screenshot({ path: `${out}/explore-picked-g02.png` })
+  console.log(JSON.stringify(report, null, 1))
+  console.log('console errors:', errs.length, errs.slice(0, 6))
+  await browser.close()
+  process.exit(0)
+}
 
 // C. motion probes
 page = await open(URL + '?beat=17')           // winding: crown wheel -> ratchet
