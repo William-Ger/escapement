@@ -13,6 +13,7 @@ import { useUI } from '@/state/stage'
 import { isGlass } from './materials'
 import type { Rig } from './rig'
 
+const ORIGIN = new THREE.Vector3(0, 0, 0)
 let bvhReady = false
 function ensureBVH(root: THREE.Object3D) {
   if (bvhReady) return
@@ -45,6 +46,8 @@ export function Explore({ rig, enabled }: { rig: React.RefObject<Rig | null>; en
   const down = useRef<[number, number] | null>(null)
   const goal = useRef<THREE.Vector3 | null>(null)
   const was = useRef(false)
+  /** seconds left of the pull-back to a whole-watch view after entering explore */
+  const entry = useRef(0)
 
   // entering / leaving explore
   useEffect(() => {
@@ -52,6 +55,7 @@ export function Explore({ rig, enabled }: { rig: React.RefObject<Rig | null>; en
     if (!r) return
     if (enabled) {
       r.driveCamera = false
+      entry.current = 1.6
       ensureBVH(r.watch)
       const c = controls.current
       if (c) { c.target.copy(r.targetWorld); c.update() }
@@ -75,7 +79,7 @@ export function Explore({ rig, enabled }: { rig: React.RefObject<Rig | null>; en
       ndc.current.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1)
       dirty.current = true
     }
-    const pdown = (e: PointerEvent) => { down.current = [e.clientX, e.clientY] }
+    const pdown = (e: PointerEvent) => { down.current = [e.clientX, e.clientY]; entry.current = 0 }
     const up = (e: PointerEvent) => {
       const d = down.current
       down.current = null
@@ -123,6 +127,18 @@ export function Explore({ rig, enabled }: { rig: React.RefObject<Rig | null>; en
   useFrame((_, dt) => {
     if (!enabled) return
     const c = controls.current
+    if (c && entry.current > 0) {
+      // story close-ups leave the camera millimetres from one part: ease out to the whole watch
+      entry.current -= dt
+      const k = 1 - Math.exp(-dt * 4.5)
+      c.target.lerp(ORIGIN, k)
+      const off = camera.position.clone().sub(c.target)
+      const d = off.length()
+      const nd = d + (150 - d) * k
+      off.y = Math.max(off.y, d * 0.55)
+      off.setLength(nd)
+      camera.position.copy(c.target).add(off)
+    }
     if (c && goal.current) {
       const k = 1 - Math.exp(-dt * 5)
       c.target.lerp(goal.current, k)
