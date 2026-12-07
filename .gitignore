@@ -5,3 +5,5 @@ dist
 blender/review/tmp
 blender/review/
 review/
+__pycache__/
+.swamp/
