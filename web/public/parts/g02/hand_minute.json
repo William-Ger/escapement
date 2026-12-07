@@ -1,0 +1,39 @@
+{
+ "name": "hand_minute",
+ "tris": 7470,
+ "bboxMin": [
+  -1.05,
+  -1.05,
+  1.94
+ ],
+ "bboxMax": [
+  1.05,
+  15.93,
+  2.1982
+ ],
+ "materials": [
+  "steel_polished",
+  "lume"
+ ],
+ "meta": {
+  "calibre": "G-02",
+  "style": "skeleton sword",
+  "tip": 15.9,
+  "bladeZ": 2.0,
+  "hole": 0.45,
+  "collar": [
+   0.7,
+   1.94
+  ],
+  "window": [
+   1.35,
+   10.6
+  ],
+  "lume": [
+   10.8,
+   15.4
+  ],
+  "frame": 0.21,
+  "W": 1.1
+ }
+}

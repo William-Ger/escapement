@@ -89,6 +89,35 @@ if (G02) {
   // the cage-frame escape angle, its label anchor follows it, and it can be picked while it moves
   page = await open(URL + '?explore')
   await page.waitForTimeout(2500)
+  // G-02 explore opens on the dial: pick the open-worked minute hand near its lume
+  report.exploreFlip = await page.evaluate(() => window.__watch.stage.target.flip)
+  const handPick = async (id) => {
+    const xy = await page.evaluate((id) => {
+      const e = window.__watch.engine, n = e.parts.byId.get(id), cam = e.camera
+      const V = n.pivot.position.constructor
+      const axis = n.pivot.getWorldPosition(new V())
+      let far = null, best = -1
+      n.pivot.traverse((o) => {
+        const g = o.geometry; if (!g || !o.isMesh) return
+        const a = g.attributes.position, v = new V()
+        for (let i = 0; i < a.count; i += 3) {
+          v.fromBufferAttribute(a, i); o.localToWorld(v)
+          const d = Math.hypot(v.x - axis.x, v.z - axis.z); if (d > best) { best = d; far = v.clone() }
+        }
+      })
+      const p = axis.clone().lerp(far, 0.84).project(cam)
+      return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]
+    }, id)
+    await page.evaluate(() => window.__watch.useUI.getState().select(null))
+    await page.mouse.click(xy[0], xy[1])
+    await page.waitForTimeout(600)
+    return { id, at: xy.map(Math.round), picked: await page.evaluate(() => window.__watch.useUI.getState().selected) }
+  }
+  report.handPicks = [await handPick('hand_minute'), await handPick('hand_hour')]
+  await page.screenshot({ path: `${out}/explore-hand-g02.png` })
+  await page.evaluate(() => window.__watch.useUI.getState().select(null))
+  await page.getByRole('button', { name: /Turn over/ }).click()
+  await page.waitForTimeout(2500)
   const probe = (t) => page.evaluate(async (t) => {
     const w = window.__watch, e = w.engine
     e.pin(t)

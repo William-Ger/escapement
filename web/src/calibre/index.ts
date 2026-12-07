@@ -91,9 +91,9 @@ const G02: Calibre = {
   hero: {
     kicker: 'A tourbillon, explained',
     title: 'Tourbillon',
-    line: 'It is {time} {when}. Behind the display back, a small cage turns once a minute.',
-    body: 'Calibre G-02 is the hand-wound movement from the first part of this site with one change: its balance, hairspring, pallet fork and escape wheel ride in a cage that carries them round once a minute. Scroll to see why, and how it is driven.',
-    facts: ['Hand-wound', '19 jewels', '18,000 beats / h', 'Cage 1 turn / min'],
+    line: 'It is {time} {when}. Between four and five, a small cage turns once a minute.',
+    body: 'Calibre G-02 is the movement from the first part of this site, cut away to a skeleton, with its balance and escapement riding in a cage that turns once a minute. Scroll to see why, and how it is driven.',
+    facts: ['Skeleton', '19 jewels', '18,000 beats / h', 'Cage 1 turn / min'],
   },
   cta: {
     line: 'The regulator turns once a minute, and the watch keeps its time while it does.',

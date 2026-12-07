@@ -1,6 +1,6 @@
 {
  "name": "mainplate",
- "tris": 24404,
+ "tris": 40808,
  "bboxMin": [
   -18.3,
   -18.3,
@@ -12,21 +12,47 @@
   0.82
  ],
  "materials": [
-  "rhodium",
+  "ruthenium",
   "steel_polished"
  ],
  "meta": {
+  "calibre": "G-02",
+  "style": "skeleton",
   "note": "static, movement coordinates",
-  "pedestal": {
-   "c": [
+  "cageOpening": {
+   "center": [
     9.2,
     -8.6
    ],
-   "r_in": 0.78,
-   "r_out": 2.25,
-   "z": [
+   "r": 4.75
+  },
+  "cageBar": {
+   "hubR": 1.6,
+   "hubZ": [
     -1.12,
-    -1.0
+    -0.08
+   ],
+   "armsDeg": [
+    20.0,
+    200.0
+   ],
+   "armsZ": [
+    -0.86,
+    -0.16
+   ],
+   "fixedWheelScrewHoles": [
+    [
+     8.1856,
+     -9.3304
+    ],
+    [
+     10.3397,
+     -9.1133
+    ],
+    [
+     9.0747,
+     -7.3563
+    ]
    ]
   },
   "tourbillonBridgeFeetHoles": [
@@ -88,6 +114,11 @@
      -0.72
     ]
    }
+  },
+  "slots": {
+   "flats": "ruthenium",
+   "anglage": "steel_polished",
+   "cageBar": "steel_polished"
   }
  }
 }

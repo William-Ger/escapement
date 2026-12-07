@@ -57,7 +57,8 @@ interface Explore {
 
 const initial = () => ({
   explode: allGroups(0), speed: REAL_TIME, layers: allLayers(true),
-  flipped: true, crownOut: false, winding: false,
+  // G-01 opens on its display back; the G-02 skeleton opens on its dial, where the cage shows
+  flipped: CALIBRE_ID !== 'g02', crownOut: false, winding: false,
 })
 
 export const useExplore = create<Explore>((set) => ({

@@ -264,6 +264,14 @@ def fixed_wheel_phase_deg():
     return math.degrees(a + (a + math.pi + math.pi / 7 - te) / 10.0)
 
 
+FW_SCREW_R = 1.25                        # G-02 skeleton: fixed-wheel screws into the polished hub of the plate bar
+
+
+def fixed_wheel_screw_angles():
+    """Movement-frame angles (deg, about the cage axis) of the three fixed-wheel screws."""
+    return [fixed_wheel_phase_deg() + 30.0 + 120.0 * k for k in range(3)]
+
+
 def cage_angle_deg(theta_e_deg, phi_deg=None):
     """theta_c from the escape angle (cage frame): solves G02.md's formula."""
     phi = math.radians(fixed_wheel_phase_deg() if phi_deg is None else phi_deg)

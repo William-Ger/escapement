@@ -1,4 +1,5 @@
-"""G-02 fixed wheel: 70 teeth, m 0.09929, z -1.24..-1.12, screwed (three blued screws) onto the
+"""G-02 fixed wheel (skeleton revision: a thin toothed ring on five slim spokes from a hub r 1.58 that is
+screwed (r 1.25) to the polished hub of the plate's cage bar): 70 teeth, m 0.09929, z -1.24..-1.12, screwed (three blued screws) onto the
 pedestal on the plate (pedestal z -1.12..-1.0, r 0.78..2.25, part of the mainplate), coaxial with the
 cage. Centre hole r 0.45 passes the cage's lower arbor. STATIC, full movement coordinates. Clocked
 by phi (fixedWheelPhaseDeg in spec/meta/g02/cage.json): tooth 0 at angle phi, so that at cage
@@ -15,17 +16,19 @@ m = g["m"]
 PHI = fixed_wheel_phase_deg()
 rr = root_r(70, m)
 HOLE = 0.45
-SCREW_RC = 1.55
-SCREW_ANG = [PHI + 30 + 120 * k for k in range(3)]
+SCREW_RC = FW_SCREW_R                    # 1.25: screwed into the polished hub of the plate's cage bar
+SCREW_ANG = fixed_wheel_screw_angles()
+HUB_OUT = 1.58                           # hub ring under the plate hub (r 1.6)
+RING_IN = rr - 0.30                      # thin toothed ring: the cage shows through the spokes from the dial
 holes = [circle(HOLE, 64)]
-# six slim spokes between the hub (on the pedestal, r <= 2.25) and the rim
-holes += spoke_windows(r_in=2.42, r_out=rr - 0.22, n=6, spoke=0.30, corner=0.12, phase=math.radians(PHI + 90))
+# five slim spokes between the hub and the toothed ring (G-02 skeleton)
+holes += spoke_windows(r_in=HUB_OUT, r_out=RING_IN, n=5, spoke=0.20, corner=0.10, phase=math.radians(PHI + 90))
 wheel = extrude("wheel", transform2d(gear_outline(70, m, tip_pts=6), rot=math.radians(PHI)), z0, z1, holes=holes,
                 chamfer=0.018, slot="brass")           # clocked: tooth 0 at phi
 # screw seats (shallow counterbores on the bridge face)
 for k, a in enumerate(SCREW_ANG):
     c = polar(SCREW_RC, a)
-    boolean(wheel, cylinder("cb%d" % k, 0.2, z0 - 0.1, z0 + 0.035, cx=c[0], cy=c[1], seg=32, chamfer=0))
+    boolean(wheel, cylinder("cb%d" % k, 0.19, z0 - 0.1, z0 + 0.035, cx=c[0], cy=c[1], seg=32, chamfer=0))
 objs = [wheel]
 for k, a in enumerate(SCREW_ANG):
     c = polar(SCREW_RC, a)

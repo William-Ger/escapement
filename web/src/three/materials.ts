@@ -7,11 +7,12 @@
 import * as THREE from 'three'
 import type { FinishId, FinishMaps } from './finishes'
 import { DEBUG } from './engine'
+import { CALIBRE_ID } from '@/calibre/id'
 
 export type Slot =
   | 'steel_polished' | 'steel_brushed' | 'rhodium' | 'brass' | 'gold' | 'blued_steel' | 'ruby'
   | 'dial' | 'dial_print' | 'lume' | 'case_polished' | 'case_brushed' | 'sapphire' | 'gasket' | 'leather'
-  | 'mainspring'
+  | 'mainspring' | 'ruthenium' | 'hand_ivory'
 
 type Params = THREE.MeshPhysicalMaterialParameters & { envI?: number }
 
@@ -23,6 +24,10 @@ const SLOTS: Record<Slot, Params> = {
   steel_brushed: { color: lin(0.76, 0.77, 0.78), metalness: 1, roughness: 0.26, envI: 1.0 },
   mainspring: { color: lin(0.72, 0.73, 0.75), metalness: 1, roughness: 0.36, envI: 1.0 },
   rhodium: { color: lin(0.82, 0.82, 0.83), metalness: 1, roughness: 0.16, envI: 1.0 },
+  // G-02's skeleton flats: dark anthracite plating, so the polished bevels and the steel cage read against it
+  ruthenium: { color: lin(0.17, 0.175, 0.19), metalness: 1, roughness: 0.3, envI: 1.1 },
+  // G-02's open-worked hands: polished steel vanishes against a skeleton movement, so they are lacquered ivory
+  hand_ivory: { color: lin(0.95, 0.93, 0.86), metalness: 0, roughness: 0.4, emissive: lin(0.95, 0.9, 0.8), emissiveIntensity: 0.22, envI: 0.9 },
   // gilt brass train wheels: pale warm gold, not yellow
   brass: { color: lin(0.95, 0.80, 0.55), metalness: 1, roughness: 0.18, envI: 1.0 },
   gold: { color: lin(1.0, 0.82, 0.52), metalness: 1, roughness: 0.1, envI: 1.0 },
@@ -67,6 +72,12 @@ function finishFor(part: string, slot: Slot): FinishUse | null {
   if (slot === 'ruby' || slot === 'blued_steel' || slot === 'sapphire' || slot === 'dial_print') return null
   if (['barrel_bridge', 'train_bridge', 'balance_cock', 'tourbillon_bridge'].includes(part) && slot === 'rhodium') return { id: 'geneva', aniso: 0.8, normal: 1, rough: 0.2 }
   if (['mainplate', 'pallet_bridge'].includes(part) && slot === 'rhodium') return { id: 'perlage', aniso: 0.7, normal: 0.6, rough: 0.33 }
+  // ruthenium (G-02 only): Geneva stripes on the bridges, perlage on the plate, a fine grain elsewhere (dial ring)
+  if (slot === 'ruthenium') {
+    if (['barrel_bridge', 'train_bridge', 'tourbillon_bridge'].includes(part)) return { id: 'geneva', aniso: 0.8, normal: 1, rough: 0.28 }
+    if (part === 'mainplate') return { id: 'perlage', aniso: 0.7, normal: 0.6, rough: 0.36 }
+    return { id: 'brushed', aniso: 0.6, normal: 0.4, rough: 0.3 }
+  }
   if (['barrel', 'barrel_lid', 'ratchet_wheel'].includes(part)) return { id: 'snailing', aniso: 0.8, normal: 1, rough: 0.2 }
   if (part === 'crown_wheel') return { id: 'sunburst', aniso: 0.8, normal: 1, rough: 0.2 }
   if (['center_wheel', 'third_wheel', 'fourth_wheel', 'minute_wheel', 'hour_wheel', 'intermediate_setting_wheel', 'fixed_wheel'].includes(part) && slot === 'brass')
@@ -118,7 +129,8 @@ function patch(m: THREE.MeshPhysicalMaterial) {
 }
 
 export function makeMaterial(part: string, slotName: string): THREE.MeshPhysicalMaterial {
-  const slot = asSlot(slotName)
+  let slot = asSlot(slotName)
+  if (CALIBRE_ID === 'g02' && (part === 'hand_hour' || part === 'hand_minute') && slot === 'steel_polished') slot = 'hand_ivory'
   const { envI = 1, ...p } = SLOTS[slot]
   const m = new THREE.MeshPhysicalMaterial(p)
   if (DEBUG.has('notrans')) m.transmission = 0

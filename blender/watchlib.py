@@ -34,6 +34,7 @@ MATERIALS = {
     "steel_polished": ((0.78, 0.79, 0.80), 1.0, 0.12, 0),
     "steel_brushed":  ((0.70, 0.71, 0.72), 1.0, 0.35, 0),
     "rhodium":        ((0.80, 0.80, 0.79), 1.0, 0.28, 0),   # plates and bridges
+    "ruthenium":      ((0.17, 0.175, 0.19), 1.0, 0.30, 0),  # G-02 skeleton: dark anthracite plates, bridges, chapter ring
     "brass":          ((0.86, 0.66, 0.30), 1.0, 0.22, 0),   # gilt train wheels
     "gold":           ((1.00, 0.77, 0.34), 1.0, 0.15, 0),   # balance, chatons, engraving fill
     "blued_steel":    ((0.05, 0.10, 0.45), 1.0, 0.18, 0),   # screws, hands, hairspring

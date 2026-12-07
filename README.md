@@ -22,13 +22,15 @@ those ratios.
 | | Page | Blender file |
 |---|---|---|
 | **Calibre G-01**: hand-wound, small seconds, 17 jewels | [/](https://escapement.willgerstung.com) | `blender/escapement.blend` |
-| **Calibre G-02**: the same movement with a one-minute tourbillon, 19 jewels | [/tourbillon](https://escapement.willgerstung.com/tourbillon) | `blender/tourbillon.blend` |
+| **Calibre G-02**: the same movement as a skeleton watch with a one-minute tourbillon, 19 jewels | [/tourbillon](https://escapement.willgerstung.com/tourbillon) | `blender/tourbillon.blend` |
 
-![Tourbillon cage, rendered from the Blender file](docs/images/blender-tourbillon-cage.jpg)
+![Skeleton tourbillon, rendered from the Blender file](docs/images/blender-tourbillon-dial.jpg)
+![Tourbillon cage](docs/images/blender-tourbillon-cage.jpg)
 
 In G-02 the escape wheel, pallet fork, balance and hairspring ride in a cage that turns once a
 minute. The fourth wheel drives the cage 84:84; the escape pinion rolls round a 70-tooth wheel
-that is screwed to the plate. `spec/G02.md` has the layout and the kinematics.
+that is screwed to the plate. The dial, plate and bridges are open-worked, so the cage shows from
+the front through an aperture between 4 and 5 o'clock. `spec/G02.md` has the layout and the kinematics.
 
 ## The Blender model
 

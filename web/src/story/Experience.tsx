@@ -67,7 +67,7 @@ function Masthead() {
       {mode === 'story' && (
         <motion.header
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-6 pt-5 max-md:top-11 max-md:px-4 max-md:pt-2 md:px-8"
+          className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-6 pt-5 max-md:top-12 max-md:px-4 max-md:pt-2 md:px-8"
         >
           <button
             type="button"

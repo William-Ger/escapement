@@ -14,6 +14,8 @@ const REMOVED = new Set(['balance_cock', 'pallet_bridge', 'banking_pins'])
 const REMADE = new Set([
   'fourth_wheel', 'escape_wheel', 'pallet_fork', 'balance_wheel', 'mainplate', 'jewels_plate', 'train_bridge',
   'jewels_bridges', 'screws_train_bridge', 'barrel_bridge', 'dial', 'caseback',
+  // skeleton revision: open-worked hands (the barrel and its lid stay G-01's, solid)
+  'hand_hour', 'hand_minute',
 ])
 
 /** z mapping for the G-01 escapement files standing in for the scaled in-cage parts (movement.json → G02.md) */
@@ -25,8 +27,8 @@ const SCALED: Record<string, { from: number; to: number }> = {
 
 /** in-cage parts: frame, arbor (cage frame) and lift */
 const IN_CAGE: Record<string, { arbor: 'escape' | 'pallet' | 'balance'; lift: number }> = {
-  escape_wheel: { arbor: 'escape', lift: -7 },
-  pallet_fork: { arbor: 'pallet', lift: -7 },
+  escape_wheel: { arbor: 'escape', lift: -8.5 },
+  pallet_fork: { arbor: 'pallet', lift: -8.5 },
   balance_wheel: { arbor: 'balance', lift: -11 },
   hairspring: { arbor: 'balance', lift: -12.5 },
 }

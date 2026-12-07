@@ -1,6 +1,6 @@
 {
  "name": "fixed_wheel",
- "tris": 14348,
+ "tris": 14076,
  "bboxMin": [
   5.596,
   -12.2021,
@@ -30,7 +30,7 @@
   "fixedWheelPhaseDeg": 185.75262,
   "centreHoleR": 0.45,
   "screws": {
-   "r": 1.55,
+   "r": 1.25,
    "anglesDeg": [
     215.7526,
     335.7526,

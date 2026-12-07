@@ -1,6 +1,6 @@
 {
  "name": "dial",
- "tris": 47522,
+ "tris": 16852,
  "bboxMin": [
   -17.6,
   -17.6,
@@ -9,16 +9,62 @@
  "bboxMax": [
   17.6,
   17.6,
-  1.425
+  1.55
  ],
  "materials": [
-  "dial",
-  "dial_print"
+  "ruthenium",
+  "steel_polished",
+  "lume"
  ],
  "meta": {
-  "numeralFont": "Bodoni 72.ttc",
-  "brandFont": "Didot.ttc",
-  "subFloorZ": 1.27,
-  "printHeight": 0.025
+  "calibre": "G-02",
+  "style": "skeleton",
+  "chapterRing": [
+   13.6,
+   17.6
+  ],
+  "subRing": {
+   "center": [
+    0.0,
+    -7.5
+   ],
+   "r": [
+    3.3,
+    4.2
+   ]
+  },
+  "aperture": {
+   "center": [
+    9.2,
+    -8.6
+   ],
+   "r": 4.6,
+   "rimR": 5.0
+  },
+  "markers": {
+   "r": [
+    14.65,
+    16.05
+   ],
+   "z": [
+    1.39,
+    1.5499999999999998
+   ],
+   "skippedHours": [
+    4,
+    5
+   ]
+  },
+  "track": {
+   "r": [
+    16.3,
+    16.9
+   ]
+  },
+  "z": [
+   1.0,
+   1.4
+  ],
+  "lightPrintSlot": "lume"
  }
 }

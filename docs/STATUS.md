@@ -28,8 +28,11 @@ Not checked: whether the scroll run shed AO on the way (only final pixel ratio i
   (`CALIBRE=g02`), calibre abstraction in web/src/calibre, `blender/tourbillon.blend` via `build_blend.py -- --g02`.
 - `web/scripts/prerender.mjs` (part of `npm run build`) writes the full chapter and part copy into
   dist/index.html and dist/tourbillon/index.html, plus head metadata, JSON-LD, sitemap.xml, robots.txt.
-- Open on G-02: exploded-beat label over the plate is hard to read; the minute beat's cage label
-  overlaps the text column; header link vs rail unchecked at narrow widths; tourbillon bridge is a plain bar.
+- G-02 is a skeleton watch (spec/G02.md, "Skeleton revision"): open dial ring with a tourbillon aperture,
+  open-worked plate and bridges in the `ruthenium` slot, ivory skeleton hands (`hand_ivory`, G-02 only).
+  Build its dial, mainplate and bridges from blender/parts/g02/ scripts only.
+- Open on G-02: on phones the fixed-wheel beat's labels run off the left edge; the barrel shows from the
+  dial as a solid brass disc; hairspring clearance in the cage is unverified (procedural).
 
 ## Known weak spots
 - Escapement pacing: action is ~0.5 s in every 7 s at 0.03×; tie beat phase to scroll across beats 26–29.

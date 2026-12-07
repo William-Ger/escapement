@@ -70,11 +70,17 @@ SLOTS = {
     "case_brushed": dict(color=(0.77, 0.78, 0.79), metallic=1, roughness=0.24),
     "sapphire": dict(color=(1, 1, 1), metallic=0, roughness=0.0, ior=1.77, transmission=1),
     "gasket": dict(color=(0.03, 0.03, 0.03), metallic=0, roughness=0.7),
+    "ruthenium": dict(color=(0.17, 0.175, 0.19), metallic=1, roughness=0.3),
+    "hand_ivory": dict(color=(0.95, 0.93, 0.86), metallic=0, roughness=0.4),
     "leather": dict(color=(0.13, 0.07, 0.04), metallic=0, roughness=0.6, sheen=0.35, sheen_tint=(0.35, 0.25, 0.2)),
 }
 
 
 def finish_for(part, slot):
+    if slot == "ruthenium":
+        if part in ("barrel_bridge", "train_bridge"): return "geneva"
+        if part == "mainplate": return "perlage"
+        return None
     if slot == "case_brushed": return "brushed"
     if slot == "dial": return "dial"
     if slot == "leather": return "leather"
@@ -92,6 +98,8 @@ def finish_for(part, slot):
 def material(part, slot):
     if slot not in SLOTS:
         slot = "steel_polished"
+    if CAL == "g02" and part in ("hand_hour", "hand_minute") and slot == "steel_polished":
+        slot = "hand_ivory"  # as on the web: polished steel vanishes against the skeleton
     fin = finish_for(part, slot)
     name = slot if not fin else f"{slot}.{fin}"
     m = bpy.data.materials.get(name)

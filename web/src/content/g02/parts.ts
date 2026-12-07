@@ -11,7 +11,7 @@ import M from '@spec/movement.g02.json'
 const G = M.gears
 
 /** G-02 chapter indices */
-export const CH = { hero: 0, gravity: 1, idea: 2, cage: 3, fixed: 4, minute: 5, close: 6 } as const
+export const CH = { hero: 0, gravity: 1, idea: 2, skeleton: 3, cage: 4, fixed: 5, minute: 6, close: 7 } as const
 
 export const G02_SYSTEMS: System[] = [
   { id: 'power', title: 'Power', groups: ['power'] },
@@ -39,12 +39,12 @@ const own: Record<string, PartCopy> = {
   },
   fixed_wheel: {
     chapter: CH.fixed,
-    what: 'A wheel of 70 teeth screwed to the mainplate on the cage’s axis. It never turns. The escape pinion, carried round by the cage, rolls on it, and that rolling is what turns the escape wheel.',
+    what: 'A wheel of 70 teeth screwed to the polished bar across the plate’s opening, on the cage’s axis. It never turns. The escape pinion, carried round by the cage, rolls on it, and that rolling is what turns the escape wheel. It is a thin toothed ring on slim spokes, so the cage can be seen through it from the dial.',
     numbers: [['Teeth', String(G.fixedWheel.z)], ['Turns', 'None'], ['Meshes with', `Escape pinion, ${G.escapePinion.z}`]],
   },
   tourbillon_bridge: {
     chapter: CH.cage,
-    what: 'The fixed bridge over the cage, screwed to the mainplate. It carries the jewel for the cage’s upper pivot; the lower pivot passes through the centre of the fixed wheel into the plate. Finished with Côtes de Genève like the other bridges.',
+    what: 'The fixed bridge over the cage, screwed to the mainplate. It carries the jewel for the cage’s upper pivot; the lower pivot passes through the centre of the fixed wheel into a jewel in the bar across the plate. Open-worked and waisted, with bevelled, polished edges.',
     numbers: [['Height', 'z −4.0 to −3.5 mm']],
   },
   jewels_cage: {
@@ -91,9 +91,20 @@ const own: Record<string, PartCopy> = {
     what: 'The small seconds hand, at six o’clock, on the fourth wheel’s arbor. The cage turns at the same rate in the opposite direction, so the hand and the cage both complete a turn each minute.',
   },
   // ---- re-made frame parts
-  train_bridge: { ...G01_COPY.train_bridge, chapter: undefined, what: 'Covers the third and fourth wheels and carries their upper jewels. The escape wheel’s jewels have moved into the cage.' },
-  caseback_crystal: { ...G01_COPY.caseback_crystal, chapter: CH.hero, what: 'A sapphire window in the caseback. The tourbillon sits on this side of the movement, so this is where you watch the cage turn.' },
-  mainplate: { ...G01_COPY.mainplate, chapter: undefined, what: 'The foundation of the movement. Every other part is mounted on it, including the fixed wheel of the tourbillon, which is screwed to a pedestal on the plate. Finished with perlage.' },
+  train_bridge: { ...G01_COPY.train_bridge, chapter: CH.skeleton, what: 'Covers the third and fourth wheels and carries their upper jewels; the escape wheel’s jewels have moved into the cage. Open-worked like the barrel bridge, and cut round the cage so it can turn.' },
+  caseback_crystal: { ...G01_COPY.caseback_crystal, chapter: undefined, what: 'A sapphire window in the caseback. The tourbillon is mounted on this side of the movement, so from here you see the cage from behind, under its bridge.' },
+  mainplate: {
+    ...G01_COPY.mainplate, chapter: CH.skeleton,
+    what: 'The foundation of the movement, cut away to a skeleton: a rim, a boss round every jewel, pivot, screw and pillar, and curved arms joining them. Under the cage it is opened almost completely, leaving one polished bar that carries the cage’s lower jewel and the fixed wheel. The flats are plated in dark ruthenium, the edges bevelled and polished.',
+  },
+  barrel_bridge: { ...G01_COPY.barrel_bridge, chapter: CH.skeleton, what: 'Covers the barrel and centre wheel and carries their upper bearings; the crown wheel and ratchet wheel sit on top of it. Open-worked to arms and bosses, with Côtes de Genève on ruthenium-plated flats and polished bevels. One arm carries the engraving.' },
+  dial: {
+    chapter: CH.skeleton,
+    what: 'Not a full dial but a chapter ring, with polished baton markers, a printed minute track and a small-seconds ring at six held on slim arms. A round opening between four and five o’clock, framed by a polished bevel, shows the tourbillon. Inside the ring there is no dial at all.',
+    numbers: [['Aperture', '≈ 10 mm across'], ['Seconds', 'Ring at 6']],
+  },
+  hand_minute: { ...G01_COPY.hand_minute, chapter: undefined, what: 'An open-worked sword hand in polished steel with a lume tip, so the movement shows through it. Pressed onto the cannon pinion’s tube, it turns once an hour with the centre wheel and slips with the cannon pinion when you set the time.' },
+  hand_hour: { ...G01_COPY.hand_hour, chapter: undefined, what: 'An open-worked sword hand like the minute hand, pressed onto the hour wheel’s tube. The motion works turn it once for every twelve turns of the minute hand.' },
 }
 
 export const G02_COPY: Record<string, PartCopy> = { ...base, ...own }

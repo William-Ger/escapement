@@ -642,6 +642,285 @@ OUT["keepOutCageSwing"] = ko_rows
 for n, r in ko_rows.items():
     print("[keepout] %-16s %s" % (n, r))
 
+# ------------------------------------------------------------------ F. skeleton: nothing floating
+# Every seated item must have metal of its host part under / round it. Ray columns along z through the
+# exported GLBs (posed), sampled on a ring just outside each jewel / screw / post / stud / foot.
+import _structure_common as S
+import _skel_layout as SL
+M0, _ = pose_mats(theta_c=0.0)
+apply_pose(M0)
+_solids = {}
+
+
+def welded_islands(n):
+    """The part's closed solids: weld the GLB's split vertices, then split into connected pieces.
+    Returns [(bbox_min, bbox_max, BVHTree)] in world coordinates."""
+    import bmesh
+    if n in _solids:
+        return _solids[n]
+    ob = parts[n]["obj"]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.transform(ob.matrix_world)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.faces.ensure_lookup_table()
+    seen, out = set(), []
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        comp, stack = [], [f0]
+        seen.add(f0.index)
+        while stack:
+            f = stack.pop()
+            comp.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in seen:
+                        seen.add(g.index)
+                        stack.append(g)
+        vidx = sorted({v.index for f in comp for v in f.verts})
+        remap = {v: k for k, v in enumerate(vidx)}
+        bm.verts.ensure_lookup_table()
+        V = [bm.verts[v].co.copy() for v in vidx]
+        P = [[remap[v.index] for v in f.verts] for f in comp]
+        A = np.array([v[:] for v in V])
+        out.append((A.min(0) - 1e-6, A.max(0) + 1e-6, BVHTree.FromPolygons(V, P, epsilon=0.0)))
+    bm.free()
+    _solids[n] = out
+    return out
+
+
+def inside(n, p):
+    """Point in metal of part n: inside any of its closed solids (nearest face's outward normal, per
+    solid, so overlapping joined solids and coincident faces do not confuse it)."""
+    q = Vector(p)
+    for lo, hi, t in welded_islands(n):
+        if lo[0] <= q.x <= hi[0] and lo[1] <= q.y <= hi[1] and lo[2] <= q.z <= hi[2]:
+            hit = t.find_nearest(q)
+            if hit[0] is not None and (q - hit[0]).dot(hit[1]) < 0.0:
+                return True
+    return False
+
+
+def metal_in(n, x, y, z0, z1, k=5):
+    return any(inside(n, (x, y, z0 + (z1 - z0) * (i + 0.5) / k)) for i in range(k))
+
+
+def ring_supported(host, c, r, z0, z1, k=16):
+    ok = sum(metal_in(host, c[0] + r * math.cos(2 * math.pi * i / k), c[1] + r * math.sin(2 * math.pi * i / k), z0, z1) for i in range(k))
+    return ok / k
+
+
+SEATS = []      # (label, host, centre, ring r, z0, z1)
+for jn, c, jr, rh, sr in S.PLATE_JEWELS:
+    SEATS.append(("plate jewel " + jn, "mainplate", c, jr + 0.06, -1.0, -0.72))
+SEATS += [("barrel bearing", "mainplate", S.X_B, S.BARREL_BEARING_R + 0.08, -1.0, 0.0),
+          ("setting bearing", "mainplate", S.ARB["setting"], S.SETTING_HOLE_R + 0.08, -1.0, 0.0),
+          ("minute post", "mainplate", S.ARB["minute"], S.MINUTE_POST_R + 0.06, -0.1, 0.0),
+          ("iset post", "mainplate", S.ISET_XY, S.ISET_POST_R + 0.06, -0.1, 0.0)]
+SEATS += [("keyless stud %d" % i, "mainplate", h, 0.3, -1.0, -0.12) for i, h in enumerate(S.KEYLESS_STUD_HOLES)]
+SEATS += [("dial foot %d" % i, "mainplate", d, 0.46, -1.0, 0.0) for i, d in enumerate(S.DIAL_FEET)]
+SEATS += [("tb foot %d (on plate)" % i, "mainplate", f, 0.62, -1.0, -0.95) for i, f in enumerate(S.TB_FEET)]
+SEATS += [("pillar foot (on plate)", "mainplate", S.PILLAR[0], S.PILLAR[1] - 0.15, -1.0, -0.95)]
+SEATS += [("fixed-wheel screw %d (hub)" % i, "mainplate", S.polar(FW_SCREW_R, a, CAGE_XY), 0.13, -1.12, -1.0)
+          for i, a in enumerate(fixed_wheel_screw_angles())]
+SEATS += [("fixed wheel on hub", "mainplate", CAGE_XY, 1.45, -1.12, -1.09)]
+for which, bands in (("barrel_bridge", S.BARREL_FEET), ("train_bridge", S.TRAIN_FEET)):
+    for a0, a1 in bands:
+        for a in np.linspace(a0 + 1.0, a1 - 1.0, 6):
+            p_ = S.polar(16.9, a)
+            if min(math.dist(p_, s_) for s_ in S.BARREL_SCREWS + S.TRAIN_SCREWS) < S.SCREW_HOLE_R + 0.25:
+                continue                    # the bridge screw passes through the slab into the foot here
+            SEATS.append(("%s foot @%.0f on plate" % (which, a), "mainplate", p_, 0.05, -1.0, -0.95))
+            SEATS.append(("%s slab over foot @%.0f" % (which, a), which, p_, 0.05, -4.0, -3.72))
+SEATS += [("bridge jewel " + jn, br, c, jr + 0.06, -3.58, -3.3) for br in S.BRIDGE_JEWELS for jn, c, jr, sr in S.BRIDGE_JEWELS[br]]
+SEATS += [("barrel screw %d" % i, "barrel_bridge", s_, S.SCREW_HOLE_R + 0.06, -4.0, -3.3) for i, s_ in enumerate(S.BARREL_SCREWS)]
+SEATS += [("train screw %d" % i, "train_bridge", s_, S.SCREW_HOLE_R + 0.06, -4.0, -3.3) for i, s_ in enumerate(S.TRAIN_SCREWS)]
+SEATS += [("barrel arbor hole", "barrel_bridge", S.X_B, S.BARREL_ARBOR_HOLE_R + 0.15, -4.0, -3.3),
+          ("crown-wheel screw", "barrel_bridge", S.X_CW, S.CROWN_SCREW_HOLE_R + 0.1, -4.0, -3.3)]
+SEATS += [("click hole %d" % i, "barrel_bridge", c, r + 0.08, -4.0, -3.3) for i, (c, r) in enumerate(S.click_holes())]
+SEATS += [("click spring foot", "barrel_bridge", S.CLICK_SPRING_ROOT, 0.5, -4.0, -3.95)]
+SEATS += [("pillar top under slab", "train_bridge", S.PILLAR[0], 1.15, -4.0, -3.72)]
+SEATS += [("tb jewel chaton", "tourbillon_bridge", CAGE_XY, 0.68, -4.0, -3.5)]
+SEATS += [("tb screw %d" % i, "tourbillon_bridge", f, 0.55, -4.0, -3.5) for i, f in enumerate(S.TB_FEET)]
+SEATS += [("tb foot %d under slab" % i, "tourbillon_bridge", f, 0.6, -4.0, -3.72) for i, f in enumerate(S.TB_FEET)]
+seat_rows, seat_bad = {}, []
+for label, host, c, r, z0_, z1_ in SEATS:
+    f = ring_supported(host, c, r, z0_, z1_)
+    seat_rows[label] = round(f, 3)
+    if f < 1.0:
+        seat_bad.append((label, f))
+print("[seats] %d seats checked; unsupported: %s" % (len(SEATS), seat_bad or "none"))
+
+
+def mat_verts(n, slot, zmin=-99.0, zmax=99.0):
+    ob = parts[n]["obj"]
+    me = ob.data
+    idx = [i for i, m in enumerate(me.materials) if m and m.name.split(".")[0] == slot]
+    vs = set()
+    for poly in me.polygons:
+        if poly.material_index in idx:
+            vs.update(poly.vertices)
+    mw = ob.matrix_world
+    pts = [mw @ me.vertices[i].co for i in sorted(vs)]
+    return [p for p in pts if zmin <= p.z <= zmax]
+
+
+def sample(pts, k=400):
+    if len(pts) <= k:
+        return pts
+    step = len(pts) / k
+    return [pts[int(i * step)] for i in range(k)]
+
+
+# gold engraving on the barrel bridge, applied markers / light print on the dial: metal under every sample
+eng = sample(mat_verts("barrel_bridge", "gold"))
+eng_bad = [tuple(round(v, 3) for v in p[:2]) for p in eng if not metal_in("barrel_bridge", p.x, p.y, -3.98, -3.9)]
+mk = sample(mat_verts("dial", "steel_polished", zmin=1.405))
+mk_bad = [tuple(round(v, 3) for v in p[:2]) for p in mk if not metal_in("dial", p.x, p.y, 1.2, 1.38)]
+lp = sample(mat_verts("dial", "lume"))
+lp_bad = [tuple(round(v, 3) for v in p[:2]) for p in lp if not metal_in("dial", p.x, p.y, 1.2, 1.38)]
+OUT["seats"] = {"supportedFraction": seat_rows, "unsupported": seat_bad,
+                "engravingSamples": len(eng), "engravingOffMetal": eng_bad[:10],
+                "dialMarkerSamples": len(mk), "dialMarkersOffMetal": mk_bad[:10],
+                "dialPrintSamples": len(lp), "dialPrintOffMetal": lp_bad[:10]}
+print("[seats] engraving off metal %d/%d, dial markers off metal %d/%d, dial print off metal %d/%d"
+      % (len(eng_bad), len(eng), len(mk_bad), len(mk), len(lp_bad), len(lp)))
+
+
+OUT["islands"] = {n: len(welded_islands(n)) for n in ("mainplate", "barrel_bridge", "train_bridge", "tourbillon_bridge", "dial", "fixed_wheel",
+                                          "hand_hour", "hand_minute")}
+print("[islands]", OUT["islands"])
+
+# ------------------------------------------------------------------ G. hands, sub-seconds, motion works vs the open dial
+# Each rotating part is swept 360 deg about its own axis (its local mesh, posed at its arbor) into an
+# (z, r) annulus grid; every static triangle near the dial side is tested against it, grown step by step.
+# This is conservative (a full-turn annulus), so a clearance here holds at every hand angle.
+_GRID_SAVE = (Z0, DZ, NZ, DR, NR)
+Z0, DZ, NZ, DR, NR = -0.3, 0.004, 900, 0.01, 1950        # z -0.3 .. 3.3, r 0 .. 19.5
+
+
+def own_axis_occ(n):
+    z0_, z1_, r0, r1 = tri_rect(parts[n]["V"], parts[n]["T"], (0.0, 0.0))
+    return integral(occupancy([rect_idx(z0_, z1_, r0, r1)]))
+
+
+def swept_vs(n_static, I_sw, axis, rlim=19.0, local=False,
+             steps=(0.0, 0.01, 0.02, 0.03, 0.05, 0.08, 0.12, 0.2, 0.3, 0.5)):
+    V, Tr = (parts[n_static]["V"], parts[n_static]["T"]) if local else world_VT(n_static)
+    z0_, z1_, r0, r1 = tri_rect(V, Tr, axis)
+    keep = (r0 < rlim) & (z1_ > Z0) & (z0_ < Z0 + NZ * DZ)
+    if not keep.any():
+        return {"clearance": "n/a"}
+    z0_, z1_, r0, r1 = z0_[keep], z1_[keep], r0[keep], r1[keep]
+    i0, i1, b0, b1 = rect_idx(z0_, z1_, r0, r1)
+    prev = 0.0
+    for dmm in steps:
+        kz, kr = int(round(dmm / DZ)), int(round(dmm / DR))
+        hit = box_any(I_sw, np.clip(i0 - kz, 0, NZ - 1), np.clip(i1 + kz, 0, NZ - 1),
+                      np.clip(b0 - kr, 0, NR - 1), np.clip(b1 + kr, 0, NR - 1))
+        if hit.any():
+            near = {"z": [round(float(z0_[hit].min()), 3), round(float(z1_[hit].max()), 3)],
+                    "r": [round(float(r0[hit].min()), 3), round(float(r1[hit].max()), 3)], "tris": int(hit.sum())}
+            if dmm == 0.0:
+                return {"collision": near}
+            return {"clearance": "%.2f..%.2f" % (prev, dmm), "near": near}
+        prev = dmm
+    return {"clearance": ">0.5"}
+
+
+M0, _ = pose_mats(theta_c=0.0)
+apply_pose(M0)
+hand_res = {}
+HANDS = [h for h in ("hand_hour", "hand_minute", "hand_seconds") if h in parts]
+for h in HANDS:
+    ax = ARBXY[parts[h]["arbor"]] if parts[h]["arbor"] in ARBXY else (0.0, 0.0)
+    I_h = own_axis_occ(h)
+    for st in ("dial", "case_middle", "crystal", "bezel"):
+        if st in parts:
+            hand_res["%s vs %s" % (h, st)] = swept_vs(st, I_h, ax)
+# hour vs minute (same axis, relative turn): sweep the hour hand, test the minute hand's own triangles
+hand_res["hand_minute vs hand_hour"] = swept_vs("hand_minute", own_axis_occ("hand_hour"), (0.0, 0.0), local=True)
+# seconds hand vs hour/minute hands: the seconds hand sweeps its own disc; the hour/minute hands sweep theirs.
+# Their swept volumes overlap in plan, so separation must come from z alone.
+sec_top = float(parts["hand_seconds"]["V"][:, 2].max())
+hr_V = parts["hand_hour"]["V"]
+sec_ax = ARBXY[parts["hand_seconds"]["arbor"]]
+sec_R = float(np.hypot(*parts["hand_seconds"]["V"][:, :2].T).max())
+far = np.hypot(*hr_V[:, :2].T) > max(0.0, math.hypot(*sec_ax) - sec_R - 0.05)
+hand_res["hand_seconds vs hour/minute (z)"] = {"secondsTopZ": round(sec_top, 4),
+                                               "hourLowestZOverSubDial": round(float(hr_V[far][:, 2].min()), 4),
+                                               "gap": round(float(hr_V[far][:, 2].min()) - sec_top, 4)}
+for mw_ in ("cannon_pinion", "hour_wheel", "minute_wheel", "intermediate_setting_wheel", "setting_wheel"):
+    if mw_ in parts:
+        hand_res["%s vs dial" % mw_] = swept_vs("dial", own_axis_occ(mw_), ARBXY[parts[mw_]["arbor"]])
+# the hour wheel / cannon pinion pass through the dial's centre window: radial room there
+Z0, DZ, NZ, DR, NR = _GRID_SAVE
+OUT["handsAndMotionWorks"] = hand_res
+for k_, v_ in hand_res.items():
+    print("[hands] %-40s %s" % (k_, v_))
+
+# ------------------------------------------------------------------ H. remade statics vs their non-cage neighbours
+# 3D triangle overlap at one pose. Seated contacts (feet on the plate, jewels and screws in their holes,
+# posts in wheels) also count as overlaps, so every non-zero pair is compared with the same pair using
+# the phase-1 (solid) G-02 file of the remade part (G02_BASE, extracted from git HEAD): a skeleton part
+# should never overlap more than the solid part it replaces.
+NEIGH = {
+    "mainplate": ["barrel", "barrel_arbor", "barrel_lid", "center_wheel", "third_wheel", "fourth_wheel", "cannon_pinion",
+                  "hour_wheel", "minute_wheel", "intermediate_setting_wheel", "setting_wheel", "stem", "winding_pinion",
+                  "sliding_pinion", "setting_lever", "yoke", "yoke_spring", "jewels_plate", "crown_wheel", "click",
+                  "click_spring", "fixed_wheel", "barrel_bridge", "train_bridge", "tourbillon_bridge", "jewels_bridges",
+                  "screws_barrel_bridge", "screws_train_bridge", "ratchet_wheel", "dial"],
+    "barrel_bridge": ["ratchet_wheel", "crown_wheel", "click", "click_spring", "barrel", "barrel_arbor", "barrel_lid",
+                      "center_wheel", "third_wheel", "screws_barrel_bridge", "jewels_bridges", "winding_pinion",
+                      "sliding_pinion", "stem", "setting_lever", "yoke", "yoke_spring", "train_bridge", "tourbillon_bridge"],
+    "train_bridge": ["third_wheel", "fourth_wheel", "center_wheel", "screws_train_bridge", "jewels_bridges", "barrel",
+                     "ratchet_wheel", "tourbillon_bridge"],
+    "tourbillon_bridge": ["crown_wheel", "ratchet_wheel", "fourth_wheel", "screws_train_bridge", "caseback"],
+    "dial": ["case_middle", "bezel", "crystal", "hour_wheel", "cannon_pinion", "minute_wheel", "intermediate_setting_wheel",
+             "setting_wheel", "hand_hour", "hand_minute", "hand_seconds"],
+    "fixed_wheel": ["fourth_wheel", "third_wheel", "jewels_plate"],
+}
+pose_mats_M, _ = pose_mats(theta_c=0.0)
+apply_pose(pose_mats_M)
+BASE = os.environ.get("G02_BASE", "")
+base_objs = {}
+
+
+def base_tree(n):
+    if n not in base_objs:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(BASE, n + ".glb"))
+        new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+        V, P = [], []
+        for o in new:
+            mw = o.matrix_world
+            o.data.calc_loop_triangles()
+            k = len(V)
+            V += [mw @ v.co for v in o.data.vertices]
+            P += [tuple(k + i for i in t.vertices) for t in o.data.loop_triangles]
+        for o in [o for o in bpy.data.objects if o not in before]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        base_objs[n] = BVHTree.FromPolygons(V, P, epsilon=0.0)
+    return base_objs[n]
+
+
+nb_res = {}
+for host, others in NEIGH.items():
+    th = bvh(host)
+    for o_ in others:
+        if o_ not in parts:
+            continue
+        cnt = len(th.overlap(bvh(o_)))
+        row = {"tris": cnt}
+        if cnt and BASE and os.path.exists(os.path.join(BASE, host + ".glb")):
+            row["solidPhase1"] = len(base_tree(host).overlap(bvh(o_)))
+        nb_res["%s/%s" % (host, o_)] = row
+OUT["remadeVsNeighbours"] = nb_res
+worse = {k: v for k, v in nb_res.items() if v["tris"] and v.get("solidPhase1", 0) < v["tris"]}
+print("[neighbours] %d pairs; non-zero: %s" % (len(nb_res), {k: v for k, v in nb_res.items() if v["tris"]}))
+print("[neighbours] more contact than the solid phase-1 part:", worse or "none")
+
 os.makedirs(os.path.join(REVIEW_DIR, "tmp"), exist_ok=True)
 json.dump(OUT, open(os.path.join(REVIEW_DIR, "tmp", "assembly_g02.json"), "w"), indent=1, default=str)
 print("[json]", os.path.join(REVIEW_DIR, "tmp", "assembly_g02.json"))
@@ -649,6 +928,73 @@ print("[json]", os.path.join(REVIEW_DIR, "tmp", "assembly_g02.json"))
 # ------------------------------------------------------------------ renders
 if NO_RENDER:
     sys.exit(0)
+ONLY = os.environ.get("G02_ONLY", "")
+if ONLY in ("", "skel"):
+    # ---------------------------------------------------------- skeleton revision shots (studio lighting)
+    from _case_common import studio_shot
+    SZ_S = int(os.environ.get("G02_SIZE", "1400"))
+    SMP_S = int(os.environ.get("G02_SAMPLES", "64"))
+    KEY = float(os.environ.get("G02_KEY", "0.6"))
+    EXPO = float(os.environ.get("G02_EXPO", "-0.25"))
+    # the web reads slot colours as sRGB (materials.ts lin()): match ruthenium so the plates read as dark as they will
+    srgb2lin = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    for m_ in bpy.data.materials:
+        if m_.name.split(".")[0] == "ruthenium" and m_.use_nodes:
+            bsdf = next(nd for nd in m_.node_tree.nodes if nd.type == "BSDF_PRINCIPLED")
+            bsdf.inputs["Base Color"].default_value = (*[srgb2lin(c) for c in MATERIALS["ruthenium"][0]], 1)
+    for n in ("crystal", "caseback_crystal"):
+        if n in parts:
+            parts[n]["obj"].visible_shadow = False
+    CASE = {"crystal", "bezel", "case_middle", "strap_top", "strap_bottom", "caseback", "caseback_crystal"}
+    HH, MM, SS = 10, 9, 36
+    HAND_ANG = {"hand_hour": (HH + MM / 60 + SS / 3600) * 30, "hand_minute": (MM + SS / 60) * 6, "hand_seconds": SS * 6}
+
+    def pose_time(t=None, theta_c=None):
+        M, info = pose_mats(t=t, theta_c=theta_c)
+        for h, a_ in HAND_ANG.items():
+            if h in parts:
+                M[h] = T(ARBXY[parts[h]["arbor"]]) @ Rz(-a_)
+        apply_pose(M)
+        return info
+
+    def show(hide=()):
+        for n, d in parts.items():
+            d["obj"].hide_render = n in hide
+
+    def shot(tag, look, eye, dist, up=(0, 1, 0), lens=100, key=KEY, expo=EXPO, size=SZ_S):
+        studio_shot(os.path.join(REVIEW_DIR, "g02_skel_%s.png" % tag), look, eye, dist, lens=lens, size=size,
+                    samples=SMP_S, up=up, key=key, exposure=expo)
+
+    VIEWS_S = os.environ.get("G02_VIEWS", "cased_top,cased_34,dial_side,plate_side,back,movement_back,ap0,ap1").split(",")
+    pose_time(t=EC.t_for(0, 0.35))
+    if "cased_top" in VIEWS_S:
+        show()
+        shot("cased_top", (0, 0, 0), (0, -0.0001, 1), 190)
+    if "cased_34" in VIEWS_S:
+        show()
+        shot("cased_34", (0.6, -2.0, -0.5), (0.38, -0.85, 1.15), 168, up=(0, 0, 1))
+    if "dial_side" in VIEWS_S:          # uncased movement + dial + hands from the dial side
+        show(CASE)
+        shot("dial_side", (0, 0, 0), (0, -0.0001, 1), 150)
+    if "plate_side" in VIEWS_S:         # uncased, no dial and hands: the skeleton plate from the dial side
+        show(CASE | {"dial", "hand_hour", "hand_minute", "hand_seconds"})
+        shot("plate_side", (0, 0, 0), (0.12, -0.3, 1.0), 150, up=(0, 1, 0))
+    if "back" in VIEWS_S:               # cased, through the display back
+        show()
+        shot("back", (0, 0, -3), (0.0, -0.0001, -1.0), 190, up=(0, 1, 0))
+    if "movement_back" in VIEWS_S:      # uncased bridge side, three-quarter
+        show(CASE)
+        shot("movement_back", (0, 0, -2.5), (0.3, -0.45, -1.0), 150, up=(0, 1, 0))
+    for k, tc in enumerate((0.0, 47.0)):
+        if "ap%d" % k not in VIEWS_S:
+            continue
+        pose_time(theta_c=tc)
+        show(CASE - {"case_middle", "bezel"})
+        shot("aperture_%03d" % int(tc), (CAGE_XY[0], CAGE_XY[1], -0.5), (0.22, -0.30, 1.0), 48, up=(0, 1, 0))
+    show(CASE_HIDE)
+    if ONLY == "skel":
+        print("[done]")
+        sys.exit(0)
 for n in CASE_HIDE:
     if n in parts:
         parts[n]["obj"].hide_render = True
