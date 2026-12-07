@@ -1,0 +1,476 @@
+{
+ "name": "Calibre G-02",
+ "note": "Tourbillon variant of G-01. See spec/G02.md. Everything not listed there is identical to G-01.",
+ "beatsPerHour": 18000,
+ "balanceAmplitudeDeg": 270,
+ "plateRadius": 18.3,
+ "arbors": {
+  "barrel": {
+   "xy": [
+    2.3294,
+    8.6933
+   ]
+  },
+  "center": {
+   "xy": [
+    0,
+    0
+   ]
+  },
+  "third": {
+   "xy": [
+    -4.1337,
+    -4.513
+   ]
+  },
+  "fourth": {
+   "xy": [
+    0,
+    -7.5
+   ]
+  },
+  "escape": {
+   "xy": [
+    3.6841,
+    -5.4113
+   ]
+  },
+  "pallet": {
+   "xy": [
+    6.0833,
+    -6.7983
+   ]
+  },
+  "balance": {
+   "xy": [
+    9.2,
+    -8.6
+   ]
+  },
+  "minute": {
+   "xy": [
+    3.6,
+    0
+   ]
+  },
+  "setting": {
+   "xy": [
+    12.0,
+    0
+   ]
+  },
+  "intermediateSetting": {
+   "xy": [
+    8.4,
+    0
+   ]
+  },
+  "crownWheel": {
+   "xy": [
+    12.2624,
+    0
+   ]
+  },
+  "stem": {
+   "axis": "x",
+   "y": 0,
+   "z": -2.6
+  }
+ },
+ "gears": {
+  "barrelTeeth": {
+   "arbor": "barrel",
+   "z": 78,
+   "m": 0.2,
+   "zRange": [
+    -1.5,
+    -1.1
+   ]
+  },
+  "centerPinion": {
+   "arbor": "center",
+   "z": 12,
+   "m": 0.2,
+   "zRange": [
+    -1.6,
+    -1.0
+   ],
+   "pinion": true
+  },
+  "centerWheel": {
+   "arbor": "center",
+   "z": 64,
+   "m": 0.17,
+   "zRange": [
+    -3.07,
+    -2.93
+   ]
+  },
+  "thirdPinion": {
+   "arbor": "third",
+   "z": 8,
+   "m": 0.17,
+   "zRange": [
+    -3.2,
+    -2.8
+   ],
+   "pinion": true
+  },
+  "thirdWheel": {
+   "arbor": "third",
+   "z": 60,
+   "m": 0.15,
+   "zRange": [
+    -2.27,
+    -2.13
+   ]
+  },
+  "fourthPinion": {
+   "arbor": "fourth",
+   "z": 8,
+   "m": 0.15,
+   "zRange": [
+    -2.4,
+    -2.0
+   ],
+   "pinion": true
+  },
+  "fourthWheel": {
+   "arbor": "fourth",
+   "z": 84,
+   "m": 0.1103,
+   "zRange": [
+    -1.5,
+    -1.36
+   ]
+  },
+  "escapePinion": {
+   "arbor": "escape",
+   "z": 7,
+   "m": 0.09929,
+   "zRange": [
+    -1.3,
+    -1.08
+   ],
+   "pinion": true,
+   "inCage": true
+  },
+  "escapeWheel": {
+   "arbor": "escape",
+   "z": 15,
+   "tipRadius": 1.44,
+   "zRange": [
+    -1.78,
+    -1.62
+   ],
+   "type": "club-tooth",
+   "inCage": true
+  },
+  "ratchetWheel": {
+   "arbor": "barrel",
+   "z": 80,
+   "m": 0.2,
+   "zRange": [
+    -4.35,
+    -4.0
+   ]
+  },
+  "crownWheel": {
+   "arbor": "crownWheel",
+   "z": 52,
+   "m": 0.2,
+   "zRange": [
+    -4.35,
+    -4.0
+   ]
+  },
+  "cannonPinion": {
+   "arbor": "center",
+   "z": 12,
+   "m": 0.15,
+   "zRange": [
+    0.1,
+    0.35
+   ],
+   "pinion": true
+  },
+  "minuteWheel": {
+   "arbor": "minute",
+   "z": 36,
+   "m": 0.15,
+   "zRange": [
+    0.1,
+    0.35
+   ]
+  },
+  "minutePinion": {
+   "arbor": "minute",
+   "z": 10,
+   "m": 0.144,
+   "zRange": [
+    0.4,
+    0.75
+   ],
+   "pinion": true
+  },
+  "hourWheel": {
+   "arbor": "center",
+   "z": 40,
+   "m": 0.144,
+   "zRange": [
+    0.45,
+    0.7
+   ]
+  },
+  "intermediateSettingWheel": {
+   "arbor": "intermediateSetting",
+   "z": 28,
+   "m": 0.15,
+   "zRange": [
+    0.1,
+    0.35
+   ]
+  },
+  "settingWheel": {
+   "arbor": "setting",
+   "z": 20,
+   "m": 0.15,
+   "zRange": [
+    -1.9,
+    0.35
+   ]
+  },
+  "cageWheel": {
+   "arbor": "cage",
+   "z": 84,
+   "m": 0.1103,
+   "zRange": [
+    -1.5,
+    -1.36
+   ]
+  },
+  "fixedWheel": {
+   "arbor": "cage",
+   "z": 70,
+   "m": 0.09929,
+   "zRange": [
+    -1.24,
+    -1.12
+   ],
+   "fixed": true
+  }
+ },
+ "meshes": [
+  [
+   "barrelTeeth",
+   "centerPinion"
+  ],
+  [
+   "centerWheel",
+   "thirdPinion"
+  ],
+  [
+   "thirdWheel",
+   "fourthPinion"
+  ],
+  [
+   "ratchetWheel",
+   "crownWheel"
+  ],
+  [
+   "cannonPinion",
+   "minuteWheel"
+  ],
+  [
+   "minutePinion",
+   "hourWheel"
+  ],
+  [
+   "minuteWheel",
+   "intermediateSettingWheel"
+  ],
+  [
+   "intermediateSettingWheel",
+   "settingWheel"
+  ],
+  [
+   "fourthWheel",
+   "cageWheel"
+  ],
+  [
+   "fixedWheel",
+   "escapePinion"
+  ]
+ ],
+ "zLevels": {
+  "crystalInner": 2.8,
+  "minuteHand": 2.0,
+  "hourHand": 1.7,
+  "secondsHand": 1.6,
+  "dial": [
+   1.0,
+   1.4
+  ],
+  "plate": [
+   -1.0,
+   0.0
+  ],
+  "trainSpace": [
+   -3.3,
+   -1.0
+  ],
+  "bridges": [
+   -4.0,
+   -3.3
+  ],
+  "barrelDrum": [
+   -2.7,
+   -1.1
+  ],
+  "mainspring": [
+   -2.55,
+   -1.3
+  ],
+  "palletFork": -1.7,
+  "palletBridge": [
+   -2.25,
+   -1.95
+  ],
+  "rollerTable": -1.7,
+  "balanceRim": [
+   -3.0,
+   -2.5
+  ],
+  "hairspring": [
+   -3.38,
+   -3.22
+  ],
+  "balanceCock": [
+   -4.0,
+   -3.5
+  ],
+  "windingWheels": [
+   -4.35,
+   -4.0
+  ],
+  "casebackInner": -5.2
+ },
+ "keepOut": {
+  "stemCorridor": {
+   "x": [
+    10.4,
+    18.3
+   ],
+   "y": [
+    -1.6,
+    1.6
+   ],
+   "z": [
+    -3.9,
+    -1.3
+   ]
+  },
+  "cageSwing": {
+   "center": [
+    9.2,
+    -8.6
+   ],
+   "r": 5.6,
+   "zRange": [
+    -3.35,
+    -1.05
+   ]
+  }
+ },
+ "dial": {
+  "radius": 17.6,
+  "subSeconds": {
+   "center": [
+    0,
+    -7.5
+   ],
+   "r": 4.2
+  }
+ },
+ "case": {
+  "innerRadius": 18.6,
+  "outerRadius": 21.5,
+  "zRange": [
+   -6.2,
+   3.6
+  ],
+  "lugWidth": 22
+ },
+ "stem": {
+  "xRange": [
+   10.4,
+   22.0
+  ],
+  "windingPinionX": 17.4624,
+  "slidingPinionX": {
+   "wind": [
+    14.3,
+    16.8
+   ],
+   "set": [
+    13.5,
+    16.0
+   ]
+  },
+  "crownX": [
+   22.0,
+   25.6
+  ],
+  "crownPull": 0.8
+ },
+ "notes": {
+  "fourthArborTipZ": 1.69,
+  "corrections": "intermediateSetting moved 7.8 -> 8.4 (3.6+2.7+2.1); fourth arbor tip 1.75 -> 1.69 to clear the hour hand"
+ },
+ "cage": {
+  "arbor": "cage",
+  "scale": 0.6,
+  "envelopeRadius": 5.5,
+  "escapeXY": [
+   -3.3095,
+   1.9132
+  ],
+  "palletXY": [
+   -1.87,
+   1.081
+  ],
+  "balanceXY": [
+   0,
+   0
+  ],
+  "zLevels": {
+   "fixedWheel": [
+    -1.24,
+    -1.12
+   ],
+   "escapePinion": [
+    -1.3,
+    -1.08
+   ],
+   "cageWheel": [
+    -1.5,
+    -1.36
+   ],
+   "escapeWheelPlane": -1.75,
+   "balanceRim": [
+    -2.53,
+    -2.23
+   ],
+   "hairspring": -2.71,
+   "upperBar": [
+    -3.3,
+    -3.05
+   ],
+   "tourbillonBridge": [
+    -4.0,
+    -3.5
+   ]
+  }
+ },
+ "jewels": 19
+}
