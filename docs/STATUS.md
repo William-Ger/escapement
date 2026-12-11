@@ -30,3 +30,14 @@ Not checked: whether the scroll run shed AO on the way (only final pixel ratio i
 - Mainspring coils read as a band at small size; not inspected at full size.
 - Balance staff stops short of its plate jewel; stem pilot unsupported in the set position (both hidden).
 - Parts are 19 MB uncompressed.
+
+## Search (SEO)
+
+- `npm run build` ends with `scripts/prerender.mjs`: it writes the story as a real `<article>` into the built
+  pages (in `#seo`, outside `#root`, so it survives the app mounting; with scripts on it sits behind the canvas
+  and is `inert`), plus title, description, canonical, share-card tags, JSON-LD, `sitemap.xml`, `robots.txt`.
+- Ten chapters have their own address (`/mainspring`, `/escapement`, …): `web/src/content/routes.ts` is the one
+  table, read by the app (opens the story at that chapter), the rail (real links) and the prerender
+  (`dist/<slug>.html`, served by Vercel `cleanUrls`). Add a chapter page by adding a row.
+- Run the prerender only through `npm run build`; it refuses a dist that is already prerendered.
+- The tourbillon (Calibre G-02, skeleton) is parked on branch `g02`, not on the live site.

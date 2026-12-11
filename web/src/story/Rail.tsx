@@ -6,6 +6,14 @@ import { motion, useScroll, useSpring } from 'motion/react'
 import { CHAPTERS, plateNo } from '@/content/chapters'
 import { useUI } from '@/state/stage'
 import { scrollToChapter } from './shell'
+import { hrefForChapter } from '@/content/routes'
+
+/** Rail items are real links (each chapter has an address) that scroll in place on a plain click. */
+function go(e: React.MouseEvent, i: number) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+  e.preventDefault()
+  scrollToChapter(i)
+}
 import { cn } from '@/ui/lib/utils'
 
 export function Rail() {
@@ -24,10 +32,10 @@ export function Rail() {
           {CHAPTERS.map((c, i) => {
             const active = i === chapter
             return (
-              <button
+              <a
                 key={c.id}
-                type="button"
-                onClick={() => scrollToChapter(i)}
+                href={hrefForChapter(c.id)}
+                onClick={(e) => go(e, i)}
                 aria-current={active ? 'step' : undefined}
                 aria-label={`${plateNo(i)}: ${c.title}`}
                 className="group pointer-events-auto relative flex h-5 items-center justify-end gap-3 pl-6"
@@ -48,7 +56,7 @@ export function Rail() {
                     active ? 'w-4 bg-brass' : i < chapter ? 'w-2 bg-brass/70' : 'w-2 bg-ivory-faint/70 group-hover:bg-ivory',
                   )}
                 />
-              </button>
+              </a>
             )
           })}
         </div>
@@ -60,16 +68,16 @@ export function Rail() {
           <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-hairline" />
           <motion.span aria-hidden className="absolute left-0 top-1/2 h-px w-full origin-left bg-brass" style={{ scaleX: fill }} />
           {CHAPTERS.map((c, i) => (
-            <button
+            <a
               key={c.id}
-              type="button"
-              onClick={() => scrollToChapter(i)}
+              href={hrefForChapter(c.id)}
+              onClick={(e) => go(e, i)}
               aria-current={i === chapter ? 'step' : undefined}
               aria-label={`${plateNo(i)}: ${c.title}`}
               className="pointer-events-auto relative flex h-6 w-5 items-center justify-center"
             >
               <span aria-hidden className={cn('block w-px transition-all', i === chapter ? 'h-3 bg-brass' : i < chapter ? 'h-1.5 bg-brass/70' : 'h-1.5 bg-ivory-faint')} />
-            </button>
+            </a>
           ))}
         </div>
         <p className={cn('smallcaps mx-4 mt-1 text-[0.625rem]', ruby ? 'text-ruby-bright' : 'text-brass')} aria-live="polite">

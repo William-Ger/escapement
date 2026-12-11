@@ -3,6 +3,7 @@
  * everywhere except real controls, so the engine gets orbit/picking events in explore mode.
  */
 import { useEffect, useRef } from 'react'
+import { chapterForPath } from '@/content/routes'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { CHAPTERS, BEATS } from '@/content/chapters'
 import { stage, useUI } from '@/state/stage'
@@ -104,15 +105,19 @@ export function Experience() {
     return () => stopLenis()
   }, [reduced])
 
-  // hold the page still until the watch has loaded; then honour ?chapter / ?beat / ?explore
+  // hold the page still until the watch has loaded; then honour the chapter address, ?chapter / ?beat / ?explore
   useEffect(() => {
     if (!ready) { lockScroll(true); return }
     lockScroll(false)
     const q = new URLSearchParams(location.search)
     requestAnimationFrame(() => {
       const ch = q.get('chapter'), bt = q.get('beat')
+      // a chapter address such as /mainspring opens the story at that chapter
+      const pathId = chapterForPath(location.pathname)
+      const pathChapter = pathId ? CHAPTERS.findIndex((c) => c.id === pathId) : -1
       if (bt != null) scrollToBeat(Math.min(BEATS.length - 1, Math.max(0, Number(bt) || 0)), true)
       else if (ch != null) scrollToChapter(Math.min(CHAPTERS.length - 1, Math.max(0, Number(ch) || 0)), true)
+      else if (pathChapter >= 0) scrollToChapter(pathChapter, true)
       else window.scrollTo(0, 0)
       if (q.has('explore')) {
         enterExplore()
